@@ -171,7 +171,7 @@ export interface AiConfig {
   provider?: string;
   baseUrl?: string;
   apiKey?: string;
-  mode?: "read" | "workspace" | "mutate";
+  mode?: "read" | "mutate";
   prompt?: string;
   promptFile?: string;
   context?: Readonly<Record<string, AiContextValue>>;

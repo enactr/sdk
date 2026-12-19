@@ -14,7 +14,6 @@ use super::triggers::opt_duration;
 #[serde(rename_all = "snake_case")]
 pub enum AiMode {
     Read,
-    Workspace,
     Mutate,
 }
 

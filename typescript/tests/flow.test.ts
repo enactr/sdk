@@ -708,6 +708,10 @@ describe("Exhaustive offline negative structural validation", () => {
       "ai invalid mode",
     );
     expectValidationError(
+      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", mode: "workspace" as "read" } })]),
+      "ai removed workspace mode",
+    );
+    expectValidationError(
       () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", maxTokens: 0 } })]),
       "ai maxTokens=0",
     );

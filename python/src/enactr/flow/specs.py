@@ -242,7 +242,7 @@ class AiSpec:
     provider: str | None = None
     base_url: str | None = None
     api_key: str | None = None
-    mode: Literal["read", "workspace", "mutate"] | None = None
+    mode: Literal["read", "mutate"] | None = None
     prompt: str | None = None
     prompt_file: str | None = None
     context: dict[str, str | FromMetadata] = field(default_factory=dict)
