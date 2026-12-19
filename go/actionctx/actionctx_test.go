@@ -685,6 +685,9 @@ func TestActionContextWireLoopback(t *testing.T) {
 		case <-releaseSlow:
 			return connect.NewResponse(&v1.ListMetadataResponse{}), nil
 		case <-ctx.Done():
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				return nil, connect.NewError(connect.CodeDeadlineExceeded, ctx.Err())
+			}
 			return nil, connect.NewError(connect.CodeCanceled, ctx.Err())
 		}
 	}

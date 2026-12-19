@@ -45,6 +45,18 @@ func (e *Error) Error() string {
 
 func (e *Error) Unwrap() error { return e.Err }
 
+// Is matches context.DeadlineExceeded when the error wraps a Connect
+// CodeDeadlineExceeded response, so callers checking errors.Is(err,
+// context.DeadlineExceeded) observe deterministic behavior regardless of
+// whether the client deadline or server Connect-Timeout-Ms fires first.
+func (e *Error) Is(target error) bool {
+	if target == context.DeadlineExceeded {
+		var cErr *connect.Error
+		return errors.As(e.Err, &cErr) && cErr.Code() == connect.CodeDeadlineExceeded
+	}
+	return false
+}
+
 func hasCode(err error, code Code) bool {
 	var target *Error
 	return errors.As(err, &target) && target.Code == code
