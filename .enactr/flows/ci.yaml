@@ -1,0 +1,89 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  merge_group: {}
+resources:
+  default:
+    cpu: "2"
+    memory: 2Gi
+  rust:
+    cpu: "4"
+    memory: 8Gi
+checkout:
+  depth: 1
+actions:
+  - key: proto-lint
+    label: Proto lint
+    uses: golang:1.26-bookworm
+    timeout: 10m
+    env:
+      GOMODCACHE: "{{ cache.workspace }}/go-mod"
+      GOCACHE: "{{ cache.repo }}/go-build"
+    command:
+      - go run github.com/bufbuild/buf/cmd/buf@v1.66.1 build protos
+      - go run github.com/bufbuild/buf/cmd/buf@v1.66.1 lint protos
+      - |
+        if grep -rnE '^import "enactr/(runtime|internal)/' protos/enactr/v1; then
+          echo "enactr.v1 protos must not import runtime or internal protos"
+          exit 1
+        fi
+        if grep -rnE '^import "enactr/(runtime|internal)/' protos/enactr/runtime/v1/action_context.proto; then
+          echo "action_context.proto must not import internal runtime or internal protos"
+          exit 1
+        fi
+
+  - key: go
+    label: Go SDK
+    uses: golang:1.26-bookworm
+    timeout: 15m
+    env:
+      GOMODCACHE: "{{ cache.workspace }}/go-mod"
+      GOCACHE: "{{ cache.repo }}/go-build"
+    command:
+      - cd go
+      - CGO_ENABLED=0 go vet ./...
+      - CGO_ENABLED=0 go test -count=1 ./...
+      - go test -race -count=1 ./...
+
+  - key: typescript
+    label: TypeScript SDK
+    uses: oven/bun:1-debian
+    timeout: 15m
+    env:
+      BUN_INSTALL_CACHE_DIR: "{{ cache.workspace }}/bun-cache"
+    command:
+      - cd typescript
+      - bun install --frozen-lockfile
+      - bun run typecheck
+      - bun run build
+      - bun run test
+
+  - key: python
+    label: Python SDK
+    uses: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    timeout: 15m
+    env:
+      UV_CACHE_DIR: "{{ cache.workspace }}/uv"
+    command:
+      - uv sync --directory python --frozen
+      - uv run --directory python pytest -q
+
+  - key: rust
+    label: Rust SDK
+    uses: rust:1-bookworm
+    resources: rust
+    timeout: 20m
+    env:
+      CARGO_HOME: "{{ cache.workspace }}/cargo"
+      CARGO_TARGET_DIR: "{{ cache.repo }}/target"
+    command:
+      - cargo fmt --manifest-path rust/Cargo.toml -- --check
+      - cargo check --manifest-path rust/Cargo.toml --no-default-features --features flow
+      - cargo check --manifest-path rust/Cargo.toml --no-default-features --features raw-proto
+      - cargo clippy --manifest-path rust/Cargo.toml --all-targets --all-features -- -D warnings
+      - cargo test --manifest-path rust/Cargo.toml --all-features
