@@ -84,6 +84,7 @@ actions:
           CARGO_HOME: "{{ cache.workspace }}/cargo"
           CARGO_TARGET_DIR: "{{ cache.repo }}/target"
         command:
+          - rustup component add rustfmt clippy
           - cargo fmt --manifest-path rust/Cargo.toml -- --check
           - cargo check --manifest-path rust/Cargo.toml --no-default-features --features flow
           - cargo check --manifest-path rust/Cargo.toml --no-default-features --features raw-proto
