@@ -513,6 +513,9 @@ func TestErrorTaxonomyAndPredicates(t *testing.T) {
 		if !errors.As(mapped, &target) || target.Code != tc.want {
 			t.Fatalf("MapConnectError(%v) = %v, want code %s", tc.cc, mapped, tc.want)
 		}
+		if tc.cc == connect.CodeDeadlineExceeded && !errors.Is(mapped, context.DeadlineExceeded) {
+			t.Fatalf("MapConnectError(CodeDeadlineExceeded) = %v, want errors.Is(_, context.DeadlineExceeded)", mapped)
+		}
 	}
 	plainMapped := MapConnectError(sentinel)
 	var plainTarget *Error

@@ -695,8 +695,8 @@ func TestWireAuthAndSingleflight(t *testing.T) {
 		start := time.Now()
 		_, err = c.Flows.Get(longCtx, "enactr://svc/slow")
 		elapsed := time.Since(start)
-		if !errors.Is(err, context.DeadlineExceeded) && !IsUnavailable(err) {
-			t.Fatalf("expected context.DeadlineExceeded or CodeUnavailable, got %v", err)
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected context.DeadlineExceeded, got %v", err)
 		}
 		if elapsed > 500*time.Millisecond {
 			t.Fatalf("per-RPC timeout was skipped (elapsed %v)", elapsed)
