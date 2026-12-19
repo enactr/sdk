@@ -3,9 +3,27 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "protos/**"
+      - "schemas/**"
+      - "conformance/**"
+      - "go/**"
+      - "typescript/**"
+      - "python/**"
+      - "rust/**"
+      - ".enactr/flows/ci.yaml"
   pull_request:
     branches:
       - main
+    paths:
+      - "protos/**"
+      - "schemas/**"
+      - "conformance/**"
+      - "go/**"
+      - "typescript/**"
+      - "python/**"
+      - "rust/**"
+      - ".enactr/flows/ci.yaml"
   merge_group: {}
 resources:
   default:
