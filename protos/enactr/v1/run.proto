@@ -1,0 +1,305 @@
+syntax = "proto3";
+
+package enactr.v1;
+
+import "enactr/v1/common.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+
+// Run is one execution of a flow at a commit. Every run names the event that
+// produced it and the commit and blob its definition was read from, so the
+// bytes it executed stay recoverable. ref/ref_name/ref_type and sha describe
+// what the run executes; definition_sha and definition_blob_sha describe where
+// its file came from, and the two differ whenever the event reads the default
+// branch rather than its own ref.
+message Run {
+  string id = 1;
+  string flow_id = 2;
+  int32 number = 3;
+  int32 attempt = 4;
+  string state = 5;
+  bool is_terminal = 6;
+  string event_name = 7;
+  string event_action = 8;
+  string ref = 9;
+  string ref_name = 10;
+  string ref_type = 11;
+  string sha = 12;
+  string message = 13;
+  string definition_sha = 14;
+  string definition_blob_sha = 15;
+  string head_ref = 16;
+  string base_ref = 17;
+  string head_sha = 18;
+  int32 pull_request_number = 19;
+  string head_repository = 20;
+  string actor = 21;
+  string triggering_actor = 22;
+  bool trusted = 23;
+  map<string, string> inputs = 24;
+  string trigger_id = 25;
+  google.protobuf.Timestamp triggered_at = 26;
+  map<string, string> env = 27;
+  map<string, string> meta_data = 28;
+  google.protobuf.Timestamp created_at = 29;
+  google.protobuf.Timestamp started_at = 30;
+  google.protobuf.Timestamp finished_at = 31;
+  string actor_user_id = 32;
+  string triggering_actor_user_id = 33;
+}
+
+message Action {
+  string id = 1;
+  string run_id = 2;
+  string key = 3;
+  string label = 4;
+  string action_type = 5;
+  string state = 6;
+  string command = 7;
+  string image = 8;
+  map<string, string> agent_query = 9;
+  map<string, string> env = 10;
+  repeated string depends_on = 11;
+  string parent_group_id = 12;
+  int32 sort_order = 13;
+  int32 exit_code = 14;
+  string agent_id = 15;
+  int32 retry_count = 16;
+  int32 max_retries = 17;
+  int32 parallelism = 18;
+  int32 parallel_index = 19;
+  int32 priority = 20;
+  google.protobuf.Timestamp created_at = 21;
+  google.protobuf.Timestamp started_at = 22;
+  google.protobuf.Timestamp finished_at = 23;
+  bool is_terminal = 24;
+  string generated_by_action_id = 25;
+  google.protobuf.Duration timeout = 26;
+  map<string, string> environment_variables = 27;
+  string prompt = 28;
+  // Typed input declarations for blocking `input` actions, ordered by name.
+  repeated DispatchInput input_fields = 29;
+  map<string, string> matrix_values = 30;
+  string error_type = 31;
+  string error_reason = 32;
+  // Resolved cpu and memory applied to the action pod as both request and
+  // limit; empty for non-command actions.
+  Resources resources = 33;
+}
+
+enum ActionGraphEntryKind {
+  ACTION_GRAPH_ENTRY_KIND_UNSPECIFIED = 0;
+  ACTION_GRAPH_ENTRY_KIND_ACTION = 1;
+  ACTION_GRAPH_ENTRY_KIND_GROUP = 2;
+  ACTION_GRAPH_ENTRY_KIND_FANOUT = 3;
+  ACTION_GRAPH_ENTRY_KIND_EXPLICIT_WAIT = 4;
+  ACTION_GRAPH_ENTRY_KIND_IMPLICIT_CONVERGENCE = 5;
+}
+
+enum ActionGraphFanoutKind {
+  ACTION_GRAPH_FANOUT_KIND_UNSPECIFIED = 0;
+  ACTION_GRAPH_FANOUT_KIND_PARALLEL = 1;
+  ACTION_GRAPH_FANOUT_KIND_MATRIX = 2;
+}
+
+message ActionGraphEntry {
+  ActionGraphEntryKind kind = 1;
+  int32 level = 2;
+  Action action = 3;
+  ActionGraphFanoutKind fanout_kind = 4;
+  string aggregate_state = 5;
+  google.protobuf.Timestamp aggregate_started_at = 6;
+  google.protobuf.Timestamp aggregate_finished_at = 7;
+  int32 count = 8;
+  string label = 9;
+}
+
+message ActionGraph {
+  repeated ActionGraphEntry entries = 1;
+}
+
+message Annotation {
+  string id = 1;
+  string run_id = 2;
+  string action_id = 3;
+  string style = 4; // "info", "warning", "error", "success"
+  string body = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+service RunService {
+  rpc CreateRun(CreateRunRequest) returns (CreateRunResponse);
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
+  rpc CancelRun(CancelRunRequest) returns (CancelRunResponse);
+  rpc RetryRun(RetryRunRequest) returns (RetryRunResponse);
+  rpc UnblockAction(UnblockActionRequest) returns (UnblockActionResponse);
+  rpc SetMetaData(SetMetaDataRequest) returns (SetMetaDataResponse);
+  rpc GetMetaData(GetMetaDataRequest) returns (GetMetaDataResponse);
+  rpc CreateAnnotation(CreateAnnotationRequest) returns (CreateAnnotationResponse);
+  rpc ApproveRun(ApproveRunRequest) returns (ApproveRunResponse);
+  rpc GetDispatchInputs(GetDispatchInputsRequest) returns (GetDispatchInputsResponse);
+}
+
+// CreateRunRequest expresses which flow to run and which source to run it
+// from. Provenance is not accepted from the caller: the run's author is the
+// authenticated actor and its message is the resolved commit's.
+message CreateRunRequest {
+  string flow_ref = 1;
+  map<string, string> env = 2;
+  map<string, string> meta_data = 3;
+  // ref selects what the run executes: a branch name, a tag name, or a
+  // fully-formed refs/heads/... or refs/tags/... Empty reads the repository's
+  // default branch. The run's flow-metadata scope follows the ref that was
+  // resolved and its kind, so only a run of the default branch writes the
+  // scope a badge renders. A commit cannot be named: execute on a flow carries
+  // no repository write access, so an accepted revision would let any commit
+  // in the repository's network run a definition of its own.
+  string ref = 4;
+  // inputs are the dispatch inputs, validated and defaulted against the
+  // file's top-level inputs block when it declares any. A file that
+  // declares none accepts none.
+  map<string, string> inputs = 5;
+}
+
+message CreateRunResponse {
+  Run run = 1;
+}
+
+// GetDispatchInputsRequest asks what a dispatch of one file at one ref would
+// accept. It reads; it creates nothing.
+message GetDispatchInputsRequest {
+  string flow_ref = 1;
+  // ref is the branch or tag whose copy of the file is read, in the same
+  // grammar CreateRunRequest.ref uses. Empty reads the default branch.
+  string ref = 2;
+}
+
+// DispatchInput is one input the file declares under its top-level inputs
+// block. The declaration lives in the file at the ref being dispatched, never
+// on the flow row, because that is what the server validates a dispatch
+// against.
+message DispatchInput {
+  string name = 1;
+  // type is "string", "boolean", "number", or "choice". Empty is a string,
+  // which is what an undeclared type means in the file too.
+  string type = 2;
+  string description = 3;
+  bool required = 4;
+  string default = 5;
+  // options are the permitted values of a choice input, in the order the file
+  // declares them. Empty for every other type.
+  repeated string options = 6;
+}
+
+message GetDispatchInputsResponse {
+  // ref and ref_type are what the named ref resolved to: the short name and
+  // "branch" or "tag", so a caller sees which namespace answered.
+  string ref = 1;
+  string ref_type = 2;
+  // sha is the commit the file was read at.
+  string sha = 3;
+  // inputs are what the file declares, ordered by name. Empty when the file
+  // declares none: a dispatch of it accepts no inputs.
+  repeated DispatchInput inputs = 4;
+}
+
+message GetRunRequest {
+  string flow_ref = 1;
+  int32 run_number = 2;
+}
+
+message GetRunResponse {
+  Run run = 1;
+  ActionGraph graph = 2;
+  string commit_url = 3;
+  string head_commit_url = 4;
+  string pull_request_url = 5;
+  // Maps superseded action UUIDs from earlier attempts of this run to the
+  // currently active replacement action UUID (following multi-attempt chains).
+  map<string, string> superseded_action_ids = 6;
+  // Annotations recorded on this run and its actions, oldest first.
+  repeated Annotation annotations = 7;
+}
+
+message ListRunsRequest {
+  string flow_ref = 1;
+  string state = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListRunsResponse {
+  repeated Run runs = 1;
+  string next_page_token = 2;
+}
+
+message CancelRunRequest {
+  string flow_ref = 1;
+  int32 run_number = 2;
+}
+
+message CancelRunResponse {
+  Run run = 1;
+}
+
+message RetryRunRequest {
+  string flow_ref = 1;
+  int32 run_number = 2;
+  // failed_only re-runs the failed frontier rather than the whole graph. The
+  // attempt is a new one either way.
+  bool failed_only = 3;
+}
+
+message RetryRunResponse {
+  Run run = 1;
+}
+
+// ApproveRunRequest admits a blocked run. run_ref names the run the way a
+// person reads it — <flow_ref>#<number>, for example
+// github://acme/app/deploy.yaml#42 — because no run id is a caller's to hold.
+message ApproveRunRequest {
+  string run_ref = 1;
+}
+
+message ApproveRunResponse {
+  Run run = 1;
+}
+
+message UnblockActionRequest {
+  string action_id = 1;
+  map<string, string> fields = 2;
+}
+
+message UnblockActionResponse {
+  Action action = 1;
+}
+
+message SetMetaDataRequest {
+  string run_id = 1;
+  string key = 2;
+  string value = 3;
+}
+
+message SetMetaDataResponse {}
+
+message GetMetaDataRequest {
+  string run_id = 1;
+  string key = 2;
+}
+
+message GetMetaDataResponse {
+  string value = 1;
+}
+
+message CreateAnnotationRequest {
+  string run_id = 1;
+  string action_id = 2;
+  string style = 3;
+  string body = 4;
+}
+
+message CreateAnnotationResponse {
+  Annotation annotation = 1;
+}

@@ -1,0 +1,56 @@
+actions:
+  - key: infra
+    label: OpenTofu payments (production)
+    agents:
+      cluster: production
+    secrets:
+      AWS_ACCESS_KEY_ID: enactr://AWS_KEY
+      AWS_SECRET_ACCESS_KEY: enactr://AWS_SECRET
+    terraform:
+      engine: opentofu
+      mode: apply
+      approve: true
+      dir: infra/payments/production
+  - key: migrate
+    label: DB migrate payments (production)
+    depends_on:
+      - infra
+    agents:
+      cluster: production
+    secrets:
+      DATABASE_URL: enactr://PRODUCTION_DATABASE_URL
+    command: ./scripts/migrate.sh
+  - key: prod-confirm
+    block: Confirm payments production rollout
+    depends_on:
+      - migrate
+    notify:
+      - channel: slack
+        on:
+          - blocked
+        title: Approve payments production rollout (v1.2.3)
+        slack:
+          channel: "#svc-payments-releases"
+          thread: true
+  - key: deploy
+    label: Deploy payments (production)
+    depends_on:
+      - prod-confirm
+    agents:
+      cluster: production
+    notify:
+      - channel: prod-oncall
+        on:
+          - failed
+        pagerduty:
+          severity: critical
+          component: payments
+    helm:
+      mode: apply
+      release: payments
+      chart: ./deploy/charts/payments
+      namespace: production
+      set:
+        image.tag: v1.2.3
+      atomic: true
+      wait: true

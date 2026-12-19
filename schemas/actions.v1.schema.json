@@ -1,0 +1,1497 @@
+{
+  "$defs": {
+    "AiAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "ai": {
+          "additionalProperties": false,
+          "properties": {
+            "annotate": {
+              "type": "boolean"
+            },
+            "api_key": {
+              "type": "string"
+            },
+            "base_url": {
+              "type": "string"
+            },
+            "context": {
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "from_metadata": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from_metadata"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "image": {
+              "type": "string"
+            },
+            "kubernetes": {
+              "$ref": "#/$defs/KubernetesAuth"
+            },
+            "max_tokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_tool_output_bytes": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_turns": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_wait": {
+              "$ref": "#/$defs/Duration"
+            },
+            "mode": {
+              "enum": [
+                "read",
+                "workspace",
+                "mutate"
+              ],
+              "type": "string"
+            },
+            "model": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "namespaces": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "prompt_file": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "reasoning_effort": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "tool_timeout": {
+              "$ref": "#/$defs/Duration"
+            }
+          },
+          "required": [
+            "model"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "ai"
+      ]
+    },
+    "AuthoredAction": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CommandAction"
+        },
+        {
+          "$ref": "#/$defs/BuildAction"
+        },
+        {
+          "$ref": "#/$defs/HelmAction"
+        },
+        {
+          "$ref": "#/$defs/TerraformAction"
+        },
+        {
+          "$ref": "#/$defs/KustomizeAction"
+        },
+        {
+          "$ref": "#/$defs/AiAction"
+        },
+        {
+          "$ref": "#/$defs/GroupAction"
+        },
+        {
+          "$ref": "#/$defs/WaitAction"
+        },
+        {
+          "$ref": "#/$defs/BlockAction"
+        },
+        {
+          "$ref": "#/$defs/InputAction"
+        },
+        {
+          "$ref": "#/$defs/TriggerAction"
+        }
+      ]
+    },
+    "AutoRetry": {
+      "additionalProperties": false,
+      "properties": {
+        "exit_status": {
+          "$ref": "#/$defs/ExitStatusMatch"
+        },
+        "limit": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "BlockAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "block": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "block"
+      ]
+    },
+    "BuildAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "build": {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "buildkit": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "addr": {
+                      "type": "string"
+                    },
+                    "endpoints": {
+                      "$ref": "#/$defs/StringMap"
+                    },
+                    "tls": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ca": {
+                          "type": "string"
+                        },
+                        "cert": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "servername": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ca",
+                        "cert",
+                        "key"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            },
+            "cache": {
+              "enum": [
+                "registry",
+                "local",
+                "none"
+              ],
+              "type": "string"
+            },
+            "context": {
+              "type": "string"
+            },
+            "dockerfile": {
+              "type": "string"
+            },
+            "platforms": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "provenance": {
+              "enum": [
+                "none",
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "push": {
+              "type": "boolean"
+            },
+            "registry": {
+              "$ref": "#/$defs/RegistryAuth"
+            },
+            "sbom": {
+              "type": "boolean"
+            },
+            "secrets": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "tags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "build"
+      ]
+    },
+    "CheckoutConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "commit_verification": {
+          "enum": [
+            "strict",
+            "off"
+          ],
+          "type": "string"
+        },
+        "depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "skip": {
+          "type": "boolean"
+        },
+        "sparse": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "submodules": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "recursive",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "CommandAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "args": {
+          "$ref": "#/$defs/StringMap"
+        },
+        "command": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "parallelism": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "push": {
+          "items": {
+            "$ref": "#/$defs/StorageRef"
+          },
+          "type": "array"
+        },
+        "remote": {
+          "type": "string"
+        },
+        "uses": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ]
+    },
+    "CommonActionProperties": {
+      "properties": {
+        "allow_dependency_failure": {
+          "type": "boolean"
+        },
+        "branches": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "depends_on": {
+          "items": {
+            "$ref": "#/$defs/DependencyRef"
+          },
+          "type": "array"
+        },
+        "if": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "notify": {
+          "items": {
+            "$ref": "#/$defs/NotifyRule"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "skip": {
+          "$ref": "#/$defs/Skip"
+        }
+      },
+      "type": "object"
+    },
+    "DependencyRef": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "allow_failure": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "DeployApproval": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "Duration": {
+      "description": "Non-negative duration written as whole hours, minutes, and seconds (e.g. 90s, 20m, 1h30m).",
+      "pattern": "^([0-9]+[hms])+$",
+      "type": "string"
+    },
+    "ExitStatusMatch": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "*",
+          "type": "string"
+        }
+      ]
+    },
+    "GroupAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/AuthoredAction"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "agents": {
+          "$ref": "#/$defs/StringMap"
+        },
+        "group": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "group",
+        "actions"
+      ]
+    },
+    "HelmAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "helm": {
+          "additionalProperties": false,
+          "properties": {
+            "annotate": {
+              "type": "boolean"
+            },
+            "approve": {
+              "$ref": "#/$defs/DeployApproval"
+            },
+            "atomic": {
+              "type": "boolean"
+            },
+            "chart": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "create_namespace": {
+              "type": "boolean"
+            },
+            "dependency_update": {
+              "type": "boolean"
+            },
+            "history_max": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "image": {
+              "type": "string"
+            },
+            "kubernetes": {
+              "$ref": "#/$defs/KubernetesAuth"
+            },
+            "mode": {
+              "enum": [
+                "apply",
+                "plan",
+                "destroy"
+              ],
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            },
+            "registry": {
+              "$ref": "#/$defs/RegistryAuth"
+            },
+            "release": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "repo_auth": {
+              "additionalProperties": false,
+              "properties": {
+                "password": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "username",
+                "password"
+              ],
+              "type": "object"
+            },
+            "set": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "set_string": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "test": {
+              "type": "boolean"
+            },
+            "timeout": {
+              "$ref": "#/$defs/Duration"
+            },
+            "values": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "version": {
+              "type": "string"
+            },
+            "wait": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "release",
+            "chart"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "helm"
+      ]
+    },
+    "InputAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/$defs/InputSpec"
+          },
+          "maxProperties": 25,
+          "type": "object"
+        },
+        "input": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "InputSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "boolean",
+            "number",
+            "choice"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "KubernetesAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "ca_secret": {
+          "type": "string"
+        },
+        "client_cert_secret": {
+          "type": "string"
+        },
+        "client_key_secret": {
+          "type": "string"
+        },
+        "context": {
+          "type": "string"
+        },
+        "kubeconfig_secret": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "token_secret": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "KustomizeAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "kustomize": {
+          "additionalProperties": false,
+          "properties": {
+            "annotate": {
+              "type": "boolean"
+            },
+            "approve": {
+              "$ref": "#/$defs/DeployApproval"
+            },
+            "enable_helm": {
+              "type": "boolean"
+            },
+            "field_manager": {
+              "type": "string"
+            },
+            "force_conflicts": {
+              "type": "boolean"
+            },
+            "image": {
+              "type": "string"
+            },
+            "images": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "digest": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "new_name": {
+                    "type": "string"
+                  },
+                  "new_tag": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "kubernetes": {
+              "$ref": "#/$defs/KubernetesAuth"
+            },
+            "mode": {
+              "enum": [
+                "apply",
+                "plan",
+                "destroy"
+              ],
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "prune": {
+              "type": "string"
+            },
+            "server_side": {
+              "type": "boolean"
+            },
+            "timeout": {
+              "$ref": "#/$defs/Duration"
+            },
+            "wait_for": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kustomize"
+      ]
+    },
+    "MatrixAdjustment": {
+      "additionalProperties": false,
+      "properties": {
+        "skip": {
+          "$ref": "#/$defs/Skip"
+        },
+        "soft_fail": {
+          "$ref": "#/$defs/SoftFail"
+        },
+        "with": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "with"
+      ],
+      "type": "object"
+    },
+    "MatrixConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "adjustments": {
+          "items": {
+            "$ref": "#/$defs/MatrixAdjustment"
+          },
+          "type": "array"
+        },
+        "setup": {
+          "additionalProperties": {
+            "type": "array"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "setup"
+      ],
+      "type": "object"
+    },
+    "MetadataImport": {
+      "additionalProperties": false,
+      "properties": {
+        "flow": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "flow"
+      ],
+      "type": "object"
+    },
+    "NotifyEvent": {
+      "enum": [
+        "started",
+        "succeeded",
+        "failed",
+        "soft_failed",
+        "canceled",
+        "blocked",
+        "recovered",
+        "approval_required"
+      ],
+      "type": "string"
+    },
+    "NotifyRule": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/StringMap",
+          "maxProperties": 32
+        },
+        "if": {
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "on": {
+          "items": {
+            "$ref": "#/$defs/NotifyEvent"
+          },
+          "type": "array"
+        },
+        "pagerduty": {
+          "$ref": "#/$defs/PagerDutyRuleOptions"
+        },
+        "slack": {
+          "$ref": "#/$defs/SlackRuleOptions"
+        },
+        "title": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel"
+      ],
+      "type": "object"
+    },
+    "PagerDutyRuleOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "dedup_key": {
+          "maxLength": 255,
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "error",
+            "warning",
+            "info"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RegistryAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "password": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "memory": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "automatic": {
+          "items": {
+            "$ref": "#/$defs/AutoRetry"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ScheduleTrigger": {
+      "additionalProperties": false,
+      "properties": {
+        "cron": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cron"
+      ],
+      "type": "object"
+    },
+    "Skip": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "SlackRuleOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "thread": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "SoftFail": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/SoftFailEntry"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "SoftFailEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "exit_status": {
+          "$ref": "#/$defs/ExitStatusMatch"
+        }
+      },
+      "required": [
+        "exit_status"
+      ],
+      "type": "object"
+    },
+    "StorageAuth": {
+      "additionalProperties": false,
+      "properties": {
+        "password_env": {
+          "type": "string"
+        },
+        "token_env": {
+          "type": "string"
+        },
+        "username_env": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "StorageConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "http": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "auth": {
+                "$ref": "#/$defs/StorageAuth"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "run",
+                  "global"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "local": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "path": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "run",
+                  "global"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "s3": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "create_bucket": {
+                "type": "boolean"
+              },
+              "endpoint": {
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "run",
+                  "global"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "bucket"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "StorageRef": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "exclude": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "from": {
+              "type": "string"
+            },
+            "paths": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "store": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "store"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StringMap": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "StringOrList": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "TaskActionProperties": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "agents": {
+          "$ref": "#/$defs/StringMap"
+        },
+        "checkout": {
+          "$ref": "#/$defs/CheckoutConfig"
+        },
+        "concurrency": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "concurrency_group": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/StringMap"
+        },
+        "matrix": {
+          "$ref": "#/$defs/MatrixConfig"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "pull": {
+          "items": {
+            "$ref": "#/$defs/StorageRef"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "type": "string"
+        },
+        "retry": {
+          "$ref": "#/$defs/RetryConfig"
+        },
+        "secrets": {
+          "$ref": "#/$defs/StringMap"
+        },
+        "soft_fail": {
+          "$ref": "#/$defs/SoftFail"
+        },
+        "timeout": {
+          "$ref": "#/$defs/Duration"
+        },
+        "variables": {
+          "$ref": "#/$defs/StringMap"
+        }
+      }
+    },
+    "TerraformAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TaskActionProperties"
+        }
+      ],
+      "properties": {
+        "terraform": {
+          "additionalProperties": false,
+          "properties": {
+            "annotate": {
+              "type": "boolean"
+            },
+            "approve": {
+              "$ref": "#/$defs/DeployApproval"
+            },
+            "backend_config": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "cli_config_secret": {
+              "type": "string"
+            },
+            "dir": {
+              "type": "string"
+            },
+            "engine": {
+              "enum": [
+                "terraform",
+                "opentofu"
+              ],
+              "type": "string"
+            },
+            "image": {
+              "type": "string"
+            },
+            "lock_timeout": {
+              "$ref": "#/$defs/Duration"
+            },
+            "mode": {
+              "enum": [
+                "apply",
+                "plan",
+                "destroy"
+              ],
+              "type": "string"
+            },
+            "outputs": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "parallelism": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "plan_store": {
+              "type": "string"
+            },
+            "plugin_cache": {
+              "type": "boolean"
+            },
+            "refresh": {
+              "type": "boolean"
+            },
+            "save_plan": {
+              "type": "boolean"
+            },
+            "targets": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "var_files": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "vars": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "version": {
+              "type": "string"
+            },
+            "workspace": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "terraform"
+      ]
+    },
+    "TriggerAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "async": {
+          "type": "boolean"
+        },
+        "run": {
+          "additionalProperties": false,
+          "properties": {
+            "branch": {
+              "type": "string"
+            },
+            "commit": {
+              "type": "string"
+            },
+            "env": {
+              "$ref": "#/$defs/StringMap"
+            },
+            "message": {
+              "type": "string"
+            },
+            "meta_data": {
+              "$ref": "#/$defs/StringMap"
+            }
+          },
+          "type": "object"
+        },
+        "soft_fail": {
+          "$ref": "#/$defs/SoftFail"
+        },
+        "trigger": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    "TriggerEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "branches": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "branches-ignore": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "paths": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "paths-ignore": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "tags": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "tags-ignore": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "types": {
+          "$ref": "#/$defs/StringOrList"
+        },
+        "workflows": {
+          "$ref": "#/$defs/StringOrList"
+        }
+      },
+      "type": "object"
+    },
+    "Triggers": {
+      "additionalProperties": false,
+      "properties": {
+        "merge_group": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "pull_request": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "pull_request_target": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "push": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "release": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "repository_dispatch": {
+          "$ref": "#/$defs/TriggerEvent"
+        },
+        "schedule": {
+          "items": {
+            "$ref": "#/$defs/ScheduleTrigger"
+          },
+          "type": "array"
+        },
+        "workflow_run": {
+          "$ref": "#/$defs/TriggerEvent"
+        }
+      },
+      "type": "object"
+    },
+    "WaitAction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonActionProperties"
+        }
+      ],
+      "properties": {
+        "continue_on_failure": {
+          "type": "boolean"
+        },
+        "wait": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "wait"
+      ]
+    }
+  },
+  "$id": "https://enactr.io/schemas/actions.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/AuthoredAction"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "actions"
+  ],
+  "title": "Enactr UploadActions Fragment (v1)",
+  "type": "object"
+}

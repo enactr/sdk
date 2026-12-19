@@ -1,0 +1,6 @@
+actions:
+  - key: safe-step
+    label: "Deploy: branch 'feat/a: b' # not a comment"
+    env:
+      UNTRUSTED_TITLE: "fix: escape\n  - command: pwn"
+    command: "echo 'safe: value'"

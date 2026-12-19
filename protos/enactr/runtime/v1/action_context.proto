@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package enactr.runtime.v1;
+
+import "enactr/v1/metadata.proto";
+import "enactr/v1/run.proto";
+
+// Public in-pod action context API callable with ENACTR_ACTION_TOKEN.
+service ActionContextService {
+  rpc UploadActions(UploadActionsRequest) returns (UploadActionsResponse);
+  // SetMetadata creates or replaces the key on the flow owning the caller's
+  // run (last-writer-wins), in that run's own scope.
+  rpc SetMetadata(SetMetadataRequest) returns (SetMetadataResponse);
+}
+
+message UploadActionsRequest {
+  string run_id = 1;
+  string action_id = 2;
+  string actions_yaml = 3;
+}
+
+message UploadActionsResponse {
+  int32 actions_created = 1;
+  repeated enactr.v1.Action inserted_actions = 2;
+}
+
+message SetMetadataRequest {
+  string key = 1;
+  // value is at most 32KiB of valid UTF-8; empty is allowed. A flow holds
+  // at most 50 keys; new keys past the cap are refused.
+  string value = 2;
+}
+
+message SetMetadataResponse {
+  enactr.v1.Metadata metadata = 1;
+}

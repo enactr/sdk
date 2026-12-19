@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package enactr.v1;
+
+import "google/protobuf/timestamp.proto";
+
+
+// FlowHealth is the condition of a flow's most recent run. The values are
+// mutually exclusive and total: every flow reads as exactly one of them.
+enum FlowHealth {
+  // No verdict to read: the flow has never run, or its most recent run was
+  // canceled or skipped and so reached no conclusion.
+  FLOW_HEALTH_UNSPECIFIED = 0;
+  FLOW_HEALTH_RUNNING = 1;
+  FLOW_HEALTH_PASSING = 2;
+  FLOW_HEALTH_FAILING = 3;
+  // The most recent run is paused at a manual approval or input gate.
+  FLOW_HEALTH_BLOCKED = 4;
+}
+
+// FlowSort orders a flow listing.
+enum FlowSort {
+  // Unspecified sorts by name, so a caller that expresses no preference gets
+  // a stable alphabetical page rather than one that reorders as runs finish.
+  FLOW_SORT_UNSPECIFIED = 0;
+  FLOW_SORT_NAME = 1;
+  FLOW_SORT_LAST_RUN = 2;
+}
+
+message Flow {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  google.protobuf.Timestamp updated_at = 3;
+  string workspace_id = 4;
+  int32 concurrency = 5;
+  FlowHealth health = 6;
+  // Creation time of the most recent run; unset when the flow has never run.
+  google.protobuf.Timestamp last_run_at = 7;
+  // Number of the most recent run; zero when the flow has never run.
+  int32 last_run_number = 8;
+  // When a schedule will next fire this flow. Unset when none will, and
+  // computed at read time from the flow's cron expressions rather than stored,
+  // so it cannot go stale.
+  google.protobuf.Timestamp next_scheduled_at = 9;
+  // Whether any schedule is attached and active.
+  bool scheduled = 10;
+  // Source segment of the flow's reference: "github", "enactr", etc.
+  string source = 11;
+  // The repository owner: a GitHub org or user. Empty for enactr:// flows.
+  string owner = 12;
+  // Repository name. Empty for enactr:// flows.
+  string repo = 13;
+  // Repository-relative file for git flows (`.enactr/flows/deploy.yaml`), or
+  // the workspace flow path for enactr:// flows (`ops/cleanup`).
+  string path = 14;
+  // Base name of path, and the addressing segment for git flow references.
+  string file = 15;
+  // The `name` the default-branch file declares, empty when it declares none
+  // or when the index has never seen the file. Display-only and not unique.
+  string display_name = 16;
+  // Whether the last default-branch index found this file in the tree (always
+  // true for live enactr:// flows).
+  bool on_default_branch = 17;
+  // Ledger state: "active", "disabled_manually", or "deleted". A file that
+  // left the default branch but has run history reads as deleted.
+  string state = 18;
+  // Canonical flow reference: `github://owner/repo/file.yaml` or
+  // `enactr://name`.
+  string flow_ref = 19;
+}
+
+service FlowService {
+  rpc GetFlow(GetFlowRequest) returns (GetFlowResponse);
+  rpc ListFlows(ListFlowsRequest) returns (ListFlowsResponse);
+
+  // A definition is disabled without touching its file: the row stops
+  // matching events and stops accepting dispatches, and the repository keeps
+  // authoring what it authored.
+  rpc DisableFlow(DisableFlowRequest) returns (DisableFlowResponse);
+  rpc EnableFlow(EnableFlowRequest) returns (EnableFlowResponse);
+
+  // Authoring RPCs for flows stored directly in Enactr (`enactr://<path>`).
+  // Git-backed flows are authored in their repository and rejected here.
+  rpc PutFlow(PutFlowRequest) returns (PutFlowResponse);
+  rpc GetFlowSource(GetFlowSourceRequest) returns (GetFlowSourceResponse);
+  rpc DeleteFlow(DeleteFlowRequest) returns (DeleteFlowResponse);
+}
+
+message PutFlowRequest {
+  // Must be an `enactr://<name>` reference (slash-separated namespaces allowed).
+  string flow_ref = 1;
+  // Flow definition YAML.
+  string content = 2;
+}
+
+message PutFlowResponse {
+  Flow flow = 1;
+  string sha = 2;
+}
+
+message GetFlowSourceRequest {
+  string flow_ref = 1;
+}
+
+message GetFlowSourceResponse {
+  string content = 1;
+  string sha = 2;
+}
+
+message DeleteFlowRequest {
+  // Must be an `enactr://<name>` reference.
+  string flow_ref = 1;
+}
+
+message DeleteFlowResponse {}
+
+message DisableFlowRequest {
+  string flow_ref = 1;
+  // reason is what a person is shown for why the flow is off. Optional.
+  string reason = 2;
+}
+
+message DisableFlowResponse {
+  Flow flow = 1;
+}
+
+message EnableFlowRequest {
+  string flow_ref = 1;
+}
+
+message EnableFlowResponse {
+  Flow flow = 1;
+}
+
+message GetFlowRequest {
+  string flow_ref = 1;
+}
+
+message GetFlowResponse {
+  Flow flow = 1;
+}
+
+message ListFlowsRequest {
+  int32 page_size = 1;
+  // Opaque keyset cursor from a previous response. A cursor is bound to the
+  // sort it was issued under and is rejected against a different one.
+  string page_token = 2;
+  // Substring match against flow name, case-insensitive.
+  string query = 3;
+  // Health values to include. Empty includes every flow.
+  repeated FlowHealth health = 4;
+  // Excludes flows whose most recent run started inside this many days.
+  // Zero applies no idle filter.
+  int32 idle_days = 5;
+  FlowSort sort = 6;
+  // Narrows to one repository's flows, as <source>://<owner>/<repo>. Empty
+  // spans every repository. A reference this workspace does not hold is
+  // NotFound, the same answer one nobody holds gets.
+  string repository_ref = 7;
+}
+
+message ListFlowsResponse {
+  repeated Flow flows = 1;
+  string next_page_token = 2;
+  // Flows matching the request's filters, across every page.
+  int32 total_count = 3;
+}

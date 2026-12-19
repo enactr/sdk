@@ -2,7 +2,7 @@
 
 - `protos/`: Canonical public `.proto` files (`enactr.v1` unary control-plane RPCs and `enactr.runtime.v1.ActionContextService`) plus standalone `buf.yaml`. Nothing from `enactr.internal.*` or internal runtime execution-plane protos may be added here.
 - `schemas/`: Canonical Draft 2020-12 JSON Schemas (`flow.v1.schema.json`, `actions.v1.schema.json`) exported from `enactr/enactr`.
-- `conformance/`: Shared cross-language conformance fixtures, protocol scenarios, shared ConnectRPC conformance server, and `run.sh`.
+- `conformance/`: Shared cross-language golden YAML fixtures (`conformance/fixtures/{flows,actions}/*.yaml`) verified directly by each SDK's native test suite.
 - `python/`: Official Python SDK (`enactr`).
 - `go/`: Official Go SDK (`github.com/enactr/sdk-go` / Go module).
 - `typescript/`: Official TypeScript SDK (`@enactr/sdk`).
@@ -20,12 +20,12 @@
 Before committing or opening a PR:
 
 1. Self-review `git diff --stat` and check for cross-language drift, boundary leaks, and error/redaction edge cases.
-2. Run unit/type tests for each modified SDK:
-   - Go: `cd go && CGO_ENABLED=0 go test ./...`
-   - TypeScript: `cd typescript && bun run typecheck && bun run test`
+2. Run unit/type tests for each modified SDK (or `make test` / `make coverage`):
+   - Go: `cd go && CGO_ENABLED=0 go vet ./... && CGO_ENABLED=0 go test -count=1 ./... && go test -race -count=1 ./...`
+   - TypeScript: `cd typescript && bun run typecheck && bun run build && bun run test`
    - Python: `uv run --directory python pytest`
-   - Rust: `cargo test --manifest-path rust/Cargo.toml`
-3. Run the cross-language conformance suite: `./conformance/run.sh`
+   - Rust: `cargo test --manifest-path rust/Cargo.toml --all-features`
+3. Lint public protos: `make proto-lint`
 
 ## Testing
 

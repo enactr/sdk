@@ -1,0 +1,35 @@
+name: Canary AI Soak Release
+on:
+  push:
+    branches:
+      - main
+actions:
+  - key: deploy-canary
+    label: Deploy canary
+    agents:
+      cluster: canary
+    helm:
+      mode: apply
+      release: payments-api
+      chart: ./deploy/charts/payments-api
+      namespace: payments
+      atomic: true
+      wait: true
+  - key: ai-soak
+    label: AI soak verification
+    depends_on:
+      - deploy-canary
+    agents:
+      cluster: canary
+    timeout: 15m
+    ai:
+      model: anthropic/claude-sonnet-4-6
+      api_key: enactr://ANTHROPIC_API_KEY
+      mode: read
+      namespaces:
+        - payments
+      max_wait: 2m
+      context:
+        helm_revision:
+          from_metadata: helm.deploy-canary.revision
+      prompt: Monitor payments-api in canary for 5 minutes and fail on restarts.

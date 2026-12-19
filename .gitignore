@@ -1,6 +1,9 @@
 # Rust
 target/
 
+# Go
+coverage.out
+
 # TypeScript / Node / Bun
 node_modules/
 dist/
@@ -10,8 +13,12 @@ coverage/
 .venv/
 __pycache__/
 .pytest_cache/
+.coverage
 *.pyc
 *.egg-info/
+
+# Coverage artifacts
+lcov.info
 
 # OS / Editor
 .DS_Store

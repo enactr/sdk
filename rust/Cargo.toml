@@ -1,0 +1,62 @@
+[package]
+name = "enactr-sdk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Public Rust SDK for Enactr — control-plane API client, in-pod ActionContext, and forward-only Flow authoring"
+license = "Apache-2.0"
+repository = "https://github.com/enactr/sdk"
+
+[features]
+default = ["client", "flow"]
+client = [
+    "dep:buffa",
+    "dep:buffa-types",
+    "dep:chrono",
+    "dep:connectrpc",
+    "dep:fastrand",
+    "dep:futures",
+    "dep:http",
+    "dep:reqwest",
+    "dep:rustls",
+    "dep:rustls-native-certs",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:tokio",
+    "dep:url",
+    "dep:webpki-roots",
+]
+flow = [
+    "dep:serde",
+    "dep:serde_json",
+    "dep:serde_norway",
+]
+raw-proto = ["client"]
+
+[dependencies]
+thiserror = "2"
+
+# Flow authoring (zero async runtime or network stack)
+serde = { version = "1.0", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+serde_norway = { version = "0.9", optional = true }
+
+# Control-plane client & in-pod ActionContext
+buffa = { version = "0.9", features = ["json"], optional = true }
+buffa-types = { version = "0.9", features = ["json"], optional = true }
+chrono = { version = "0.4", features = ["serde"], optional = true }
+connectrpc = { version = "0.9", features = ["client", "client-tls"], optional = true }
+fastrand = { version = "2", optional = true }
+futures = { version = "0.3", optional = true }
+http = { version = "1", optional = true }
+reqwest = { version = "0.13", default-features = false, features = ["http2", "json", "rustls"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+tokio = { version = "1", features = ["macros", "sync", "time"], optional = true }
+url = { version = "2", optional = true }
+webpki-roots = { version = "1", optional = true }
+
+[dev-dependencies]
+jsonschema = "0.60"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util"] }

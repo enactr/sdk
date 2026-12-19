@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package enactr.v1;
+
+import "google/protobuf/timestamp.proto";
+
+
+// Metadata is the latest value recorded for a (flow, scope, key) triple plus
+// the run/action that last wrote it. Values are plaintext and non-authorizing;
+// sensitive values belong in the secret store.
+message Metadata {
+  string flow_id = 1;
+  // scope is empty for values written by runs of the flow's stored catalog
+  // source, and the branch name for values written by a branch run.
+  string scope = 2;
+  string key = 3;
+  string value = 4;
+  // run_id and action_id are empty once the writing run or action is
+  // deleted; the value survives.
+  string run_id = 5;
+  string action_id = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// MetadataService is the per-flow key/value metadata store. Users and API
+// tokens read by flow_ref; action tokens read their own flow with an empty
+// flow_ref.
+service MetadataService {
+  // GetMetadata returns the latest value for a key in one scope, the
+  // caller's own unless the request names another.
+  rpc GetMetadata(GetMetadataRequest) returns (GetMetadataResponse);
+  // ListMetadata returns every key in one scope of a flow, ordered by key.
+  // The scope is the caller's own unless the request names another.
+  rpc ListMetadata(ListMetadataRequest) returns (ListMetadataResponse);
+  // DeleteMetadata removes a key. Users and API tokens with manage only;
+  // action tokens are denied.
+  rpc DeleteMetadata(DeleteMetadataRequest) returns (DeleteMetadataResponse);
+}
+
+message GetMetadataRequest {
+  // flow_ref must be empty for action tokens; their flow comes from the
+  // pinned run.
+  string flow_ref = 1;
+  string key = 2;
+  // scope selects which writers' values to read. Omitting it reads the
+  // caller's own scope: an action token reads the scope its run writes in,
+  // and every other credential reads the global scope. Sending it is
+  // honored as given, so "" is a deliberate global read.
+  optional string scope = 3;
+}
+
+message GetMetadataResponse {
+  Metadata metadata = 1;
+}
+
+message ListMetadataRequest {
+  string flow_ref = 1;
+  // scope selects which writers' values to list. Omitting it lists the
+  // caller's own scope; sending it is honored as given.
+  optional string scope = 2;
+}
+
+message ListMetadataResponse {
+  repeated Metadata metadata = 1;
+}
+
+message DeleteMetadataRequest {
+  string flow_ref = 1;
+  string key = 2;
+  // scope selects which writers' value to remove. Omitting it removes from
+  // the caller's own scope; sending it is honored as given.
+  optional string scope = 3;
+}
+
+message DeleteMetadataResponse {}

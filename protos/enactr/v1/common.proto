@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package enactr.v1;
+
+// Public shared domain types referenced across public enactr.v1 and
+// enactr.runtime.v1 surfaces.
+//
+// A procedure scoped to a workspace acts on the workspace whose slug the
+// `enactr-workspace` request header carries, or on the caller's own workspace
+// when the header is absent.
+
+// Resources is the compute an action pod is sized with. Each value is a
+// Kubernetes quantity (500m, 2, 512Mi, 4Gi) and sets both the request and the
+// limit of the action containers, so the pod runs at Guaranteed QoS. An empty
+// field means the consumer applies its own default.
+message Resources {
+  string cpu = 1;
+  string memory = 2;
+}

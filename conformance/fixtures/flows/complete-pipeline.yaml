@@ -1,0 +1,170 @@
+name: Complete Service Release
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 6 * * 1"
+      timezone: UTC
+inputs:
+  environment:
+    type: choice
+    required: true
+    default: staging
+    options:
+      - staging
+      - production
+uses: alpine:3.21
+env:
+  APP_ENV: production
+agents:
+  pool: ci
+secrets:
+  GHCR_TOKEN: enactr://GHCR_TOKEN
+variables:
+  REGION: us-east-1
+storage:
+  s3:
+    - name: artifacts
+      bucket: acme-artifacts
+      region: us-east-1
+      scope: run
+cache: true
+resources:
+  default:
+    cpu: "1"
+    memory: 1Gi
+  build-large:
+    cpu: "4"
+    memory: 8Gi
+metadata:
+  base:
+    flow: enactr://services/base
+    keys:
+      - release.digest
+concurrency: 2
+notify:
+  - channel: slack
+    on:
+      - failed
+      - recovered
+      - blocked
+    slack:
+      channel: "#svc-payments"
+      thread: true
+checkout:
+  depth: 1
+actions:
+  - key: build-image
+    label: Build service image
+    resources: build-large
+    timeout: 30m
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+        - linux/arm64
+      tags:
+        - ghcr.io/acme/payments:latest
+      push: true
+      cache: registry
+      provenance: min
+      registry:
+        username: acme-bot
+        password: enactr://GHCR_TOKEN
+  - key: quality
+    group: Quality checks
+    depends_on:
+      - build-image
+    actions:
+      - key: unit-test
+        label: Run unit tests
+        command:
+          - echo "testing"
+        retry:
+          automatic:
+            - limit: 2
+              exit_status: 2
+      - key: lint
+        label: Run linter
+        command: echo "linting"
+        soft_fail: true
+  - wait: null
+    continue_on_failure: false
+  - key: infra
+    label: OpenTofu apply
+    agents:
+      cluster: prod
+    terraform:
+      engine: opentofu
+      mode: apply
+      approve: true
+      dir: infra/payments/prod
+      outputs:
+        - endpoint_url
+  - key: pci-gate
+    input: PCI Change Control
+    depends_on:
+      - infra
+    prompt: Provide an approved change ticket before deploying.
+    fields:
+      change_ticket:
+        type: string
+        required: true
+        description: CHG-XXXX
+    notify:
+      - channel: slack
+        on:
+          - blocked
+        title: PCI approval required
+        slack:
+          channel: "#compliance-approvals"
+          thread: true
+  - key: prod-confirm
+    block: Confirm production rollout
+    depends_on:
+      - pci-gate
+  - key: deploy-helm
+    label: Deploy payments via Helm
+    depends_on:
+      - prod-confirm
+    agents:
+      cluster: prod
+    notify:
+      - channel: prod-oncall
+        on:
+          - failed
+        pagerduty:
+          severity: critical
+          component: payments
+    helm:
+      mode: apply
+      release: payments
+      chart: ./deploy/charts/payments
+      namespace: prod
+      set:
+        image.tag: latest
+      atomic: true
+      wait: true
+      test: true
+  - key: deploy-kustomize
+    label: Sync Kustomize overlay
+    depends_on:
+      - deploy-helm
+    agents:
+      cluster: prod
+    kustomize:
+      mode: apply
+      path: clusters/prod/payments
+      namespace: prod
+      server_side: true
+  - key: notify-downstream
+    trigger: enactr://ops/post-deploy
+    depends_on:
+      - deploy-kustomize
+    async: true
+    run:
+      branch: main
+      meta_data:
+        service: payments

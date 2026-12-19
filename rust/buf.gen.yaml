@@ -1,0 +1,21 @@
+version: v2
+clean: true
+plugins:
+  - local: protoc-gen-buffa
+    out: src/generated/proto
+    opt:
+      - extern_path=.=crate::generated::proto
+      - json=true
+  - local: protoc-gen-buffa-packaging
+    out: src/generated/proto
+    strategy: all
+  - local: protoc-gen-connect-rust
+    out: src/generated/connect
+    opt:
+      - extern_path=.=crate::generated::proto
+      - encodable_impls=all_messages
+  - local: protoc-gen-buffa-packaging
+    out: src/generated/connect
+    strategy: all
+    opt:
+      - filter=services

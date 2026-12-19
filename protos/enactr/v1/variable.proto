@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package enactr.v1;
+
+import "google/protobuf/timestamp.proto";
+
+
+// WorkspaceVariable is a stored plaintext variable, value included. Variables
+// are the insecure complement of secrets: readable, editable, and visible in
+// logs. If a value is sensitive, it belongs in the secret store instead.
+message WorkspaceVariable {
+  string id = 1;
+  string name = 2;
+  // value is plaintext and round-trips freely: puts, gets, and lists all
+  // carry it.
+  string value = 3;
+  string workspace_id = 4;
+  string created_by = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// VariableService is the management plane of workspace variables. Variables are
+// named singletons per workspace, so requests are name-addressed within the
+// caller's active workspace.
+service VariableService {
+  // PutVariable creates or replaces the named variable (last-writer-wins;
+  // updated_at on the returned variable signals replacement).
+  rpc PutVariable(PutVariableRequest) returns (PutVariableResponse);
+  rpc GetVariable(GetVariableRequest) returns (GetVariableResponse);
+  rpc ListVariables(ListVariablesRequest) returns (ListVariablesResponse);
+  rpc DeleteVariable(DeleteVariableRequest) returns (DeleteVariableResponse);
+}
+
+message PutVariableRequest {
+  string name = 1;
+  // value may be empty (a legitimate env value) and is at most 64KiB.
+  string value = 2;
+}
+
+message PutVariableResponse {
+  WorkspaceVariable variable = 1;
+}
+
+message GetVariableRequest {
+  string name = 1;
+}
+
+message GetVariableResponse {
+  WorkspaceVariable variable = 1;
+}
+
+message ListVariablesRequest {}
+
+message ListVariablesResponse {
+  repeated WorkspaceVariable variables = 1;
+}
+
+message DeleteVariableRequest {
+  string name = 1;
+}
+
+message DeleteVariableResponse {}
