@@ -23,7 +23,7 @@ pub mod client;
 #[cfg(feature = "client")]
 pub mod action;
 
-#[cfg(all(feature = "client", feature = "raw-proto"))]
+#[cfg(feature = "raw-proto")]
 pub mod generated {
     #[rustfmt::skip]
     pub mod connect;
@@ -58,5 +58,5 @@ pub use client::{
 #[cfg(all(feature = "client", feature = "raw-proto"))]
 pub use client::RawClient;
 
-#[cfg(all(feature = "client", feature = "raw-proto"))]
+#[cfg(feature = "raw-proto")]
 pub use generated::proto;

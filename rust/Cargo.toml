@@ -1,6 +1,6 @@
 [package]
 name = "enactr-sdk"
-version = "0.1.0"
+version = "0.0.1-rc.1"
 edition = "2024"
 rust-version = "1.88"
 description = "Public Rust SDK for Enactr — control-plane API client, in-pod ActionContext, and forward-only Flow authoring"
@@ -31,7 +31,12 @@ flow = [
     "dep:serde_json",
     "dep:serde_norway",
 ]
-raw-proto = ["client"]
+raw-proto = [
+    "dep:buffa",
+    "dep:buffa-types",
+    "dep:connectrpc",
+    "dep:serde",
+]
 
 [dependencies]
 thiserror = "2"
