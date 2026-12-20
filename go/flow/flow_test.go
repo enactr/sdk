@@ -793,6 +793,9 @@ func TestValidationNegativeCases(t *testing.T) {
 			AI("a", AISpec{Model: "m", Mode: AIMode("root")}),
 		}), "invalid ai.mode")
 		assertValidationErr(t, ValidateActions([]Action{
+			AI("a", AISpec{Model: "m", Mode: AIMode("workspace")}),
+		}), "invalid ai.mode")
+		assertValidationErr(t, ValidateActions([]Action{
 			AI("a", AISpec{Model: "m", MaxTokens: -1}),
 		}), "ai.max_tokens")
 		assertValidationErr(t, ValidateActions([]Action{

@@ -41,7 +41,7 @@ _CHANNEL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
 _DURATION_RE = re.compile(r"^([0-9]+[hms])+$")
 _DEPLOY_MODES = frozenset({"apply", "plan", "destroy"})
 _TERRAFORM_ENGINES = frozenset({"terraform", "opentofu"})
-_AI_MODES = frozenset({"read", "workspace", "mutate"})
+_AI_MODES = frozenset({"read", "mutate"})
 _NOTIFY_EVENTS = frozenset(
     {"started", "succeeded", "failed", "soft_failed", "canceled", "blocked", "recovered", "approval_required"}
 )

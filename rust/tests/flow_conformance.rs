@@ -475,7 +475,7 @@ fn all_11_actions_builder_yaml_json_and_write_yaml() {
             AiAction::new(
                 "AI",
                 AiSpec::new("anthropic/claude-sonnet-4-6")
-                    .mode(AiMode::Workspace)
+                    .mode(AiMode::Mutate)
                     .prompt("Check health")
                     .tool_timeout(Duration::from_secs(30))
                     .max_wait(Duration::from_secs(120)),

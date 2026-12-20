@@ -10,9 +10,8 @@ import (
 type AIMode string
 
 const (
-	AIModeRead      AIMode = "read"
-	AIModeWorkspace AIMode = "workspace"
-	AIModeMutate    AIMode = "mutate"
+	AIModeRead   AIMode = "read"
+	AIModeMutate AIMode = "mutate"
 )
 
 // AIContextValue is either a literal string or a `{from_metadata: key}` reference.
@@ -175,7 +174,7 @@ func (b *AIBuilder) validateSelf(path string, issues *[]string) {
 	if b.spec.Model == "" {
 		*issues = append(*issues, fmt.Sprintf("%s: ai.model is required", path))
 	}
-	if b.spec.Mode != "" && b.spec.Mode != AIModeRead && b.spec.Mode != AIModeWorkspace && b.spec.Mode != AIModeMutate {
+	if b.spec.Mode != "" && b.spec.Mode != AIModeRead && b.spec.Mode != AIModeMutate {
 		*issues = append(*issues, fmt.Sprintf("%s: invalid ai.mode %q", path, b.spec.Mode))
 	}
 	if b.spec.MaxWait < 0 {

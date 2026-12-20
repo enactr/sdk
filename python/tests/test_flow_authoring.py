@@ -942,6 +942,7 @@ def test_negative_action_specific_fields_and_flow_limits() -> None:
         AiAction(key="ai", ai=AiSpec(model="")),
         AiAction(key="ai", ai=AiSpec(model="   ")),
         AiAction(key="ai", ai=AiSpec(model="claude", mode="admin")),  # type: ignore[arg-type]
+        AiAction(key="ai", ai=AiSpec(model="claude", mode="workspace")),  # type: ignore[arg-type]
         AiAction(key="ai", ai=AiSpec(model="claude", max_tokens=0)),
         AiAction(key="ai", ai=AiSpec(model="claude", max_turns=-1)),
         AiAction(key="ai", ai=AiSpec(model="claude", max_tool_output_bytes=0)),

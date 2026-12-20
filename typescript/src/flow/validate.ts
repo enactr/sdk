@@ -15,7 +15,7 @@ const ACTION_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 const DURATION_PATTERN = /^([0-9]+[hms])+$/;
 const DEPLOY_MODES = new Set(["apply", "plan", "destroy"]);
 const TERRAFORM_ENGINES = new Set(["terraform", "opentofu"]);
-const AI_MODES = new Set(["read", "workspace", "mutate"]);
+const AI_MODES = new Set(["read", "mutate"]);
 const UTF8_ENCODER = new TextEncoder();
 
 function fail(message: string): never {
