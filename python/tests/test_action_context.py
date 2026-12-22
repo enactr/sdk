@@ -373,8 +373,6 @@ async def test_action_context_local_validation_sync_and_async() -> None:
             [CommandAction(key="dup", command="a"), CommandAction(key="dup", command="b")],
             [CommandAction(key="a", depends_on=["missing"], command="echo hi")],
             [CommandAction(key="a", depends_on=["a"], command="echo hi")],
-            [CommandAction(key="bad key", command="echo hi")],
-            [GroupAction(key="g1", group="G1", actions=[GroupAction(key="g2", group="G2", actions=[CommandAction(key="c", command="true")])])],
         ):
             with pytest.raises(FlowValidationError):
                 ctx.upload_actions(bad_actions)

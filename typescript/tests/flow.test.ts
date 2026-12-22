@@ -19,7 +19,6 @@ import {
   triggerAction,
   validateActions,
   waitAction,
-  type Action,
 } from "../src/flow/index.js";
 
 const SDKS_ROOT = resolve(import.meta.dirname, "../..");
@@ -474,12 +473,11 @@ describe("Flow & Action authoring, YAML 1.1 traps, adversarial scripts, and merg
   });
 });
 
-describe("Exhaustive offline negative structural validation", () => {
-  it("rejects empty actions, duplicate keys, invalid key chars, and >500 actions cap", () => {
+describe("Offline structural DAG validation", () => {
+  it("rejects empty actions and duplicate keys across top-level and groups", () => {
     expectValidationError(() => validateActions([]), "empty actions");
     expectValidationError(() => new Flow({ actions: [] }).validate(), "empty flow actions");
 
-    // Duplicate keys (top-level and across groups)
     expectValidationError(
       () =>
         validateActions([
@@ -496,20 +494,6 @@ describe("Exhaustive offline negative structural validation", () => {
         ]),
       "duplicate key inside group",
     );
-
-    // Invalid key characters (including explicit empty key: "")
-    for (const badKey of ["", "has space", "has.dot", "has/slash", "has:colon", "-leading-dash", "_leading", "a".repeat(129)]) {
-      expectValidationError(
-        () => validateActions([commandAction({ key: badKey, command: "echo ok" })]),
-        `invalid key "${badKey}"`,
-      );
-    }
-
-    // >500 flattened actions
-    const tooMany: Action[] = Array.from({ length: 501 }, (_, i) =>
-      commandAction({ key: `k-${i}`, command: "echo ok" }),
-    );
-    expectValidationError(() => validateActions(tooMany), ">500 actions");
   });
 
   it("rejects self, 2-node, and 3-node depends_on cycles, unknown depends_on, and empty depends_on", () => {
@@ -544,271 +528,23 @@ describe("Exhaustive offline negative structural validation", () => {
     );
   });
 
-  it("rejects empty groups, blank group labels, and nested groups", () => {
-    expectValidationError(
-      () => validateActions([groupAction({ group: "Empty", actions: [] })]),
-      "empty group",
-    );
-    expectValidationError(
-      () => validateActions([groupAction({ group: "   ", actions: [commandAction({ command: "echo ok" })] })]),
-      "blank group label",
-    );
-    expectValidationError(
-      () =>
-        validateActions([
-          groupAction({
-            key: "outer",
-            group: "Outer",
-            actions: [
-              groupAction({
-                key: "inner",
-                group: "Inner",
-                actions: [commandAction({ key: "leaf", command: "echo leaf" })],
-              }),
-            ],
-          }),
-        ]),
-      "nested group",
-    );
-  });
-
-  it("rejects invalid concurrency (negative, zero, or >0 without concurrency_group) and invalid durations", () => {
-    // Flow concurrency
-    for (const bad of [-2, -1, 0, 1.5]) {
-      expectValidationError(
-        () => new Flow({ concurrency: bad, actions: [commandAction({ command: "echo ok" })] }).validate(),
-        `flow concurrency=${bad}`,
-      );
-    }
-
-    // Action concurrency without concurrency_group or non-positive
-    expectValidationError(
-      () => validateActions([commandAction({ key: "c1", command: "echo ok", concurrency: 1 })]),
-      "concurrency without concurrency_group",
-    );
-    expectValidationError(
-      () =>
-        validateActions([
-          commandAction({ key: "c2", command: "echo ok", concurrency: 2, concurrencyGroup: "   " }),
-        ]),
-      "concurrency with blank concurrency_group",
-    );
-    for (const bad of [-1, 0, 1.2]) {
-      expectValidationError(
-        () =>
-          validateActions([
-            commandAction({ key: "c3", command: "echo ok", concurrency: bad, concurrencyGroup: "prod" }),
-          ]),
-        `action concurrency=${bad}`,
-      );
-    }
-
-    // Invalid durations across task timeout and deploy/ai duration fields
-    for (const badDur of ["", "-5m", "5d", "30", "1.5h", "5m 30s", "abc"]) {
-      expectValidationError(
-        () => validateActions([commandAction({ command: "echo ok", timeout: badDur })]),
-        `command timeout="${badDur}"`,
-      );
-      expectValidationError(
-        () => validateActions([helmAction({ helm: { release: "app", chart: "./c", timeout: badDur } })]),
-        `helm timeout="${badDur}"`,
-      );
-      expectValidationError(
-        () => validateActions([terraformAction({ terraform: { lockTimeout: badDur } })]),
-        `terraform lockTimeout="${badDur}"`,
-      );
-      expectValidationError(
-        () => validateActions([kustomizeAction({ kustomize: { timeout: badDur } })]),
-        `kustomize timeout="${badDur}"`,
-      );
-      expectValidationError(
-        () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", toolTimeout: badDur } })]),
-        `ai toolTimeout="${badDur}"`,
-      );
-      expectValidationError(
-        () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", maxWait: badDur } })]),
-        `ai maxWait="${badDur}"`,
-      );
-    }
-  });
-
-  it("rejects invalid command, deploy (helm/terraform/kustomize), ai, block, input, and trigger fields", () => {
-    // Command
-    expectValidationError(
-      () => validateActions([commandAction({ uses: "alpine:3.21", remote: "ssh://host", command: "echo hi" })]),
-      "command uses + remote",
-    );
-    expectValidationError(() => validateActions([commandAction({ command: "" })]), "empty command string");
-    expectValidationError(() => validateActions([commandAction({ command: "   " })]), "blank command string");
-    expectValidationError(() => validateActions([commandAction({ command: [] })]), "empty command list");
-    expectValidationError(() => validateActions([commandAction({ command: ["echo 1", "  "] })]), "blank command entry");
-    expectValidationError(
-      () => validateActions([commandAction({ command: "echo 1", parallelism: 0 })]),
-      "command parallelism=0",
-    );
-
-    // Helm
-    expectValidationError(
-      () => validateActions([helmAction({ helm: { release: "", chart: "./c" } })]),
-      "helm empty release",
-    );
-    expectValidationError(
-      () => validateActions([helmAction({ helm: { release: "app", chart: "  " } })]),
-      "helm empty chart",
-    );
-    expectValidationError(
-      () => validateActions([helmAction({ helm: { release: "app", chart: "./c", mode: "plan", approve: true } })]),
-      "helm plan + approve",
-    );
-    expectValidationError(
-      () =>
-        validateActions([
-          helmAction({ helm: { release: "app", chart: "./c", mode: "bogus" as "apply" } }),
-        ]),
-      "helm invalid mode",
-    );
-    expectValidationError(
-      () => validateActions([helmAction({ helm: { release: "app", chart: "./c", historyMax: -1 } })]),
-      "helm negative historyMax",
-    );
-
-    // Terraform
-    expectValidationError(
-      () => validateActions([terraformAction({ terraform: { mode: "plan", approve: { prompt: "ok?" } } })]),
-      "terraform plan + approve",
-    );
-    expectValidationError(
-      () => validateActions([terraformAction({ terraform: { engine: "pulumi" as "terraform" } })]),
-      "terraform invalid engine",
-    );
-    expectValidationError(
-      () => validateActions([terraformAction({ terraform: { mode: "bogus" as "apply" } })]),
-      "terraform invalid mode",
-    );
-    expectValidationError(
-      () => validateActions([terraformAction({ terraform: { parallelism: 0 } })]),
-      "terraform parallelism=0",
-    );
-
-    // Kustomize
-    expectValidationError(
-      () => validateActions([kustomizeAction({ kustomize: { mode: "plan", approve: true, path: "." } })]),
-      "kustomize plan + approve",
-    );
-    expectValidationError(
-      () => validateActions([kustomizeAction({ kustomize: { mode: "bogus" as "apply" } })]),
-      "kustomize invalid mode",
-    );
-
-    // AI
-    expectValidationError(() => validateActions([aiAction({ ai: { model: "" } })]), "ai empty model");
-    expectValidationError(() => validateActions([aiAction({ ai: { model: "   " } })]), "ai blank model");
-    expectValidationError(
-      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", mode: "admin" as "read" } })]),
-      "ai invalid mode",
-    );
-    expectValidationError(
-      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", mode: "workspace" as "read" } })]),
-      "ai removed workspace mode",
-    );
-    expectValidationError(
-      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", maxTokens: 0 } })]),
-      "ai maxTokens=0",
-    );
-    expectValidationError(
-      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", maxTurns: -1 } })]),
-      "ai maxTurns=-1",
-    );
-    expectValidationError(
-      () => validateActions([aiAction({ ai: { model: "anthropic/claude-sonnet-4-6", maxToolOutputBytes: 0 } })]),
-      "ai maxToolOutputBytes=0",
-    );
-
-    // Block, Input, Trigger
-    expectValidationError(() => validateActions([blockAction({ block: "" })]), "block empty label");
-    expectValidationError(() => validateActions([blockAction({ block: "   " })]), "block blank label");
-    expectValidationError(() => validateActions([inputAction({ input: "" })]), "input empty label");
-    expectValidationError(
-      () =>
-        validateActions([
-          inputAction({
-            input: "Too many fields",
-            fields: Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`f_${i}`, {}])),
-          }),
-        ]),
-      "input >25 fields",
-    );
-    expectValidationError(() => validateActions([triggerAction({ trigger: "" })]), "trigger empty flowRef");
-    expectValidationError(() => validateActions([triggerAction({ trigger: "  " })]), "trigger blank flowRef");
-  });
-
-  it("rejects flow-level input, metadata, notify, and storage bounds", () => {
-    const manyInputs = Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`in_${i}`, {}]));
-    expectValidationError(
-      () => new Flow({ inputs: manyInputs, actions: [commandAction({ command: "echo ok" })] }).validate(),
-      ">25 flow inputs",
-    );
-
-    const manyMeta = Object.fromEntries(Array.from({ length: 65 }, (_, i) => [`m_${i}`, { flow: "enactr://base" }]));
-    expectValidationError(
-      () => new Flow({ metadata: manyMeta, actions: [commandAction({ command: "echo ok" })] }).validate(),
-      ">64 metadata imports",
-    );
-
-    const manyNotify = Array.from({ length: 11 }, () => ({ channel: "slack" }));
-    expectValidationError(
-      () => new Flow({ notify: manyNotify, actions: [commandAction({ command: "echo ok" })] }).validate(),
-      ">10 notify rules",
-    );
-    expectValidationError(
-      () =>
-        new Flow({
-          notify: [{ channel: "INVALID CHANNEL" }],
-          actions: [commandAction({ command: "echo ok" })],
-        }).validate(),
-      "invalid notify channel",
-    );
-    expectValidationError(
-      () =>
-        new Flow({
-          notify: [{ channel: "slack", title: "x".repeat(257) }],
-          actions: [commandAction({ command: "echo ok" })],
-        }).validate(),
-      ">256B notify title",
-    );
-    expectValidationError(
-      () =>
-        new Flow({
-          notify: [{ channel: "slack", message: "x".repeat(4097) }],
-          actions: [commandAction({ command: "echo ok" })],
-        }).validate(),
-      ">4096B notify message",
-    );
-    expectValidationError(
-      () =>
-        new Flow({
-          notify: [
-            {
-              channel: "slack",
-              data: Object.fromEntries(Array.from({ length: 33 }, (_, i) => [`k${i}`, "v"])),
-            },
+  it("allows server-validated semantic fields and nested groups through SDK structural validation", () => {
+    expect(() =>
+      validateActions([
+        helmAction({ helm: { release: "app", chart: "./c" }, concurrency: 0 }),
+        groupAction({
+          key: "outer",
+          group: "Outer",
+          actions: [
+            groupAction({
+              key: "inner",
+              group: "Inner",
+              actions: [commandAction({ key: "step.v1", command: "echo ok" })],
+            }),
           ],
-          actions: [commandAction({ command: "echo ok" })],
-        }).validate(),
-      ">32 notify data entries",
-    );
-
-    expectValidationError(
-      () =>
-        new Flow({
-          storage: {
-            s3: [{ name: "dup", bucket: "b1" }],
-            local: [{ name: "dup", path: "/tmp" }],
-          },
-          actions: [commandAction({ command: "echo ok" })],
-        }).validate(),
-      "duplicate storage backend name",
-    );
+        }),
+      ]),
+    ).not.toThrow();
   });
 
   it("serializes and validates flow and action permissions against JSON Schemas", () => {

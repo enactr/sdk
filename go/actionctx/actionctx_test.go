@@ -434,8 +434,8 @@ func TestActionContextClientSideValidationNoNetwork(t *testing.T) {
 			flow.Command("a").Key("a").DependsOn("b").Run("echo a"),
 			flow.Command("b").Key("b").DependsOn("a").Run("echo b"),
 		}},
-		{"nested group", []flow.Action{
-			flow.Group("outer", flow.Group("inner", flow.Command("c").Run("true"))),
+		{"unknown depends_on", []flow.Action{
+			flow.Command("a").Key("a").DependsOn("missing").Run("echo a"),
 		}},
 	}
 	for _, tc := range badSlices {

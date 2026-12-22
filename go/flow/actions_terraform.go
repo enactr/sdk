@@ -1,9 +1,6 @@
 package flow
 
-import (
-	"fmt"
-	"time"
-)
+import "time"
 
 // TerraformEngine selects Terraform or OpenTofu.
 type TerraformEngine string
@@ -172,23 +169,6 @@ func (b *TerraformBuilder) Pull(refs ...StorageRef) *TerraformBuilder {
 
 func (b *TerraformBuilder) actionKey() string           { return b.key }
 func (b *TerraformBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *TerraformBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *TerraformBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	if b.spec.Engine != "" && b.spec.Engine != EngineTerraform && b.spec.Engine != EngineOpenTofu {
-		*issues = append(*issues, fmt.Sprintf("%s: invalid terraform.engine %q", path, b.spec.Engine))
-	}
-	validateDeployMode(path, "terraform", b.spec.Mode, issues)
-	if b.spec.Mode == DeployPlan && b.spec.Approve.IsEnabled() {
-		*issues = append(*issues, fmt.Sprintf("%s: terraform mode=plan cannot enable approve", path))
-	}
-	if b.spec.LockTimeout < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: terraform.lock_timeout must not be negative", path))
-	}
-	if b.spec.Parallelism < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: terraform.parallelism must be >= 1", path))
-	}
-}
 func (b *TerraformBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)

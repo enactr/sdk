@@ -725,35 +725,12 @@ def test_adversarial_shell_scripts_and_zero_merge_keys_or_anchors() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_negative_empty_actions_groups_and_nested_group() -> None:
+def test_negative_empty_actions_and_duplicate_keys() -> None:
     with pytest.raises(FlowValidationError):
         validate_actions([])
     with pytest.raises(FlowValidationError):
         Flow().validate()
-    with pytest.raises(FlowValidationError):
-        validate_actions([GroupAction(key="g", group="Empty", actions=[])])
-    with pytest.raises(FlowValidationError):
-        validate_actions([GroupAction(key="g", group="   ", actions=[CommandAction(key="c", command="true")])])
-    with pytest.raises(FlowValidationError):
-        validate_actions(
-            [
-                GroupAction(
-                    key="outer",
-                    group="Outer",
-                    actions=[
-                        GroupAction(
-                            key="inner",
-                            group="Inner",
-                            actions=[CommandAction(key="leaf", command="true")],
-                        )
-                    ],
-                )
-            ]
-        )
 
-
-def test_negative_duplicate_and_invalid_key_chars() -> None:
-    # Duplicate keys (flat, flat+group, inside same group, across groups)
     for bad in (
         [CommandAction(key="dup", command="a"), CommandAction(key="dup", command="b")],
         [
@@ -775,17 +752,6 @@ def test_negative_duplicate_and_invalid_key_chars() -> None:
         with pytest.raises(FlowValidationError):
             validate_actions(bad)
 
-    # Invalid key characters and lengths (including trailing newline)
-    for bad_key in ("", " ", "bad key", "-leading", "_leading", ".leading", "a/b", "a.b", "a:b", "a@b", "k" * 129, "valid_key\n"):
-        with pytest.raises(FlowValidationError):
-            validate_actions([CommandAction(key=bad_key, command="true")])
-
-    # Trailing newline rejected in duration and notify channel
-    with pytest.raises(FlowValidationError):
-        validate_actions([CommandAction(key="a", command="true", timeout="30m\n")])
-    with pytest.raises(FlowValidationError):
-        validate_actions([CommandAction(key="a", command="true", notify=[NotifyRule(channel="slack\n")])])
-
     # CheckoutConfig explicit skip=False emits skip: false, while default None omits it
     flow_skip_false = Flow(checkout=CheckoutConfig(skip=False)).add(CommandAction(key="a", command="true"))
     doc_skip_false = _assert_valid_flow_yaml(flow_skip_false.to_yaml())
@@ -794,8 +760,23 @@ def test_negative_duplicate_and_invalid_key_chars() -> None:
     doc_skip_none = _assert_valid_flow_yaml(flow_skip_none.to_yaml())
     assert "skip" not in doc_skip_none["checkout"]
 
-    # Valid boundary keys pass
-    validate_actions([CommandAction(key="a", command="true"), CommandAction(key="A_9-" + ("x" * 124), command="true")])
+    # Server-validated semantic fields and nested groups pass SDK structural validation
+    validate_actions(
+        [
+            HelmAction(key="deploy.v1", helm=HelmSpec(release="app", chart="./c"), concurrency=0),
+            GroupAction(
+                key="outer",
+                group="Outer",
+                actions=[
+                    GroupAction(
+                        key="inner",
+                        group="Inner",
+                        actions=[CommandAction(key="leaf", command="true")],
+                    )
+                ],
+            ),
+        ]
+    )
 
 
 def test_negative_depends_on_unknown_and_cycles() -> None:
@@ -847,137 +828,6 @@ def test_negative_depends_on_unknown_and_cycles() -> None:
                 ),
             ]
         )
-
-
-def test_negative_action_count_cap() -> None:
-    # Exact 500 passes; 501 fails
-    validate_actions([CommandAction(key=f"step-{i}", command="true") for i in range(500)])
-    with pytest.raises(FlowValidationError):
-        validate_actions([CommandAction(key=f"step-{i}", command="true") for i in range(501)])
-
-
-def test_negative_concurrency_and_durations() -> None:
-    base = [CommandAction(key="ok", command="true")]
-
-    # Negative / zero / bool concurrency on Flow
-    for bad_c in (0, -1, -10, False, True):
-        with pytest.raises(FlowValidationError):
-            Flow(concurrency=bad_c, actions=base).validate()
-
-    # Negative / zero / bool concurrency on TaskAction
-    for bad_c in (0, -1, -5, False, True):
-        with pytest.raises(FlowValidationError):
-            validate_actions([CommandAction(key="a", command="true", concurrency=bad_c, concurrency_group="g")])
-
-    # concurrency > 0 without concurrency_group
-    with pytest.raises(FlowValidationError):
-        validate_actions([CommandAction(key="a", command="true", concurrency=2)])
-    with pytest.raises(FlowValidationError):
-        validate_actions([CommandAction(key="a", command="true", concurrency=1, concurrency_group="   ")])
-    with pytest.raises(FlowValidationError):
-        validate_actions(
-            [CommandAction(key="a", command="true", concurrency=1, concurrency_group="g" * 201)]
-        )
-
-    # Valid concurrency + concurrency_group passes
-    validate_actions([CommandAction(key="a", command="true", concurrency=1, concurrency_group="deploy-prod")])
-
-    # Invalid durations across all duration fields
-    bad_durations = ["", "30", "-5m", "1.5h", "250ms", "m", "1h-5m", "1d", "abc"]
-    for bad_dur in bad_durations:
-        with pytest.raises(FlowValidationError):
-            validate_actions([CommandAction(key="a", command="true", timeout=bad_dur)])
-        with pytest.raises(FlowValidationError):
-            validate_actions([HelmAction(key="h", helm=HelmSpec(release="r", chart="c", timeout=bad_dur))])
-        with pytest.raises(FlowValidationError):
-            validate_actions([TerraformAction(key="t", terraform=TerraformSpec(lock_timeout=bad_dur))])
-        with pytest.raises(FlowValidationError):
-            validate_actions([KustomizeAction(key="k", kustomize=KustomizeSpec(timeout=bad_dur))])
-        with pytest.raises(FlowValidationError):
-            validate_actions([AiAction(key="ai", ai=AiSpec(model="m", tool_timeout=bad_dur))])
-        with pytest.raises(FlowValidationError):
-            validate_actions([AiAction(key="ai", ai=AiSpec(model="m", max_wait=bad_dur))])
-
-    # Valid durations pass
-    for good_dur in ("0s", "45s", "30m", "1h30m", "1h2m3s"):
-        validate_actions([CommandAction(key="a", command="true", timeout=good_dur)])
-
-
-def test_negative_action_specific_fields_and_flow_limits() -> None:
-    # CommandAction invalid fields
-    for bad_cmd in (
-        CommandAction(key="a", command="echo hi", uses="alpine:3", remote="ssh://host"),
-        CommandAction(key="a", command=""),
-        CommandAction(key="a", command="   "),
-        CommandAction(key="a", command=[]),
-        CommandAction(key="a", command=["echo ok", ""]),
-        CommandAction(key="a", command="true", parallelism=0),
-        CommandAction(key="a", command="true", parallelism=-2),
-    ):
-        with pytest.raises(FlowValidationError):
-            validate_actions([bad_cmd])
-
-    # Deploy actions (Helm / Terraform / Kustomize) invalid fields
-    for bad_deploy in (
-        HelmAction(key="h", helm=HelmSpec(release="", chart="c")),
-        HelmAction(key="h", helm=HelmSpec(release="r", chart="  ")),
-        HelmAction(key="h", helm=HelmSpec(release="r", chart="c", mode="plan", approve=True)),
-        HelmAction(key="h", helm=HelmSpec(release="r", chart="c", mode="plan", approve=ApproveConfig(prompt="no"))),
-        HelmAction(key="h", helm=HelmSpec(release="r", chart="c", mode="bogus")),  # type: ignore[arg-type]
-        HelmAction(key="h", helm=HelmSpec(release="r", chart="c", history_max=-1)),
-        TerraformAction(key="t", terraform=TerraformSpec(mode="plan", approve=True)),
-        TerraformAction(key="t", terraform=TerraformSpec(mode="plan", approve=ApproveConfig(prompt="no"))),
-        TerraformAction(key="t", terraform=TerraformSpec(engine="pulumi")),  # type: ignore[arg-type]
-        TerraformAction(key="t", terraform=TerraformSpec(mode="bogus")),  # type: ignore[arg-type]
-        TerraformAction(key="t", terraform=TerraformSpec(parallelism=0)),
-        KustomizeAction(key="k", kustomize=KustomizeSpec(mode="plan", approve=True)),
-        KustomizeAction(key="k", kustomize=KustomizeSpec(mode="plan", approve=ApproveConfig(prompt="no"))),
-        KustomizeAction(key="k", kustomize=KustomizeSpec(mode="bogus")),  # type: ignore[arg-type]
-    ):
-        with pytest.raises(FlowValidationError):
-            validate_actions([bad_deploy])
-
-    # AI, Block, Input, Trigger invalid fields
-    for bad_other in (
-        AiAction(key="ai", ai=AiSpec(model="")),
-        AiAction(key="ai", ai=AiSpec(model="   ")),
-        AiAction(key="ai", ai=AiSpec(model="claude", mode="admin")),  # type: ignore[arg-type]
-        AiAction(key="ai", ai=AiSpec(model="claude", mode="workspace")),  # type: ignore[arg-type]
-        AiAction(key="ai", ai=AiSpec(model="claude", max_tokens=0)),
-        AiAction(key="ai", ai=AiSpec(model="claude", max_turns=-1)),
-        AiAction(key="ai", ai=AiSpec(model="claude", max_tool_output_bytes=0)),
-        BlockAction(key="b", block=""),
-        BlockAction(key="b", block="   "),
-        InputAction(key="i", input=""),
-        InputAction(key="i", input="Gate", fields={f"f{n}": InputSpec() for n in range(26)}),
-        TriggerAction(key="tr", trigger=""),
-        TriggerAction(key="tr", trigger="   "),
-    ):
-        with pytest.raises(FlowValidationError):
-            validate_actions([bad_other])
-
-    # Top-level Flow bounds & notify/storage validation
-    base_act = [CommandAction(key="ok", command="true")]
-    for bad_flow in (
-        Flow(inputs={f"i{n}": InputSpec() for n in range(26)}, actions=base_act),
-        Flow(metadata={f"m{n}": MetadataImport(flow="enactr://x") for n in range(65)}, actions=base_act),
-        Flow(notify=[NotifyRule(channel="slack") for _ in range(11)], actions=base_act),
-        Flow(notify=[NotifyRule(channel="")], actions=base_act),
-        Flow(notify=[NotifyRule(channel="INVALID_UPPER")], actions=base_act),
-        Flow(notify=[NotifyRule(channel="slack", on=["bogus_event"])], actions=base_act),
-        Flow(notify=[NotifyRule(channel="slack", title="x" * 257)], actions=base_act),
-        Flow(notify=[NotifyRule(channel="slack", message="x" * 4097)], actions=base_act),
-        Flow(notify=[NotifyRule(channel="slack", data={f"k{n}": "v" for n in range(33)})], actions=base_act),
-        Flow(storage=StorageConfig(local=[LocalBackend(name="", path="/tmp")]), actions=base_act),
-        Flow(
-            storage=StorageConfig(
-                local=[LocalBackend(name="dup", path="/a"), LocalBackend(name="dup", path="/b")]
-            ),
-            actions=base_act,
-        ),
-    ):
-        with pytest.raises(FlowValidationError):
-            bad_flow.validate()
 
 
 def test_permissions_serialization_and_schema() -> None:

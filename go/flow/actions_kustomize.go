@@ -1,9 +1,6 @@
 package flow
 
-import (
-	"fmt"
-	"time"
-)
+import "time"
 
 // KustomizeImage configures an image override for Kustomize.
 type KustomizeImage struct {
@@ -161,17 +158,6 @@ func (b *KustomizeBuilder) Pull(refs ...StorageRef) *KustomizeBuilder {
 
 func (b *KustomizeBuilder) actionKey() string           { return b.key }
 func (b *KustomizeBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *KustomizeBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *KustomizeBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	validateDeployMode(path, "kustomize", b.spec.Mode, issues)
-	if b.spec.Mode == DeployPlan && b.spec.Approve.IsEnabled() {
-		*issues = append(*issues, fmt.Sprintf("%s: kustomize mode=plan cannot enable approve", path))
-	}
-	if b.spec.Timeout < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: kustomize.timeout must not be negative", path))
-	}
-}
 func (b *KustomizeBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { inspect } from "node:util";
 import { describe, expect, it } from "vitest";
 import { ActionContext, EnactrError, isEnactrError, type EnactrErrorCode } from "../src/action.js";
-import { commandAction, groupAction } from "../src/flow/index.js";
+import { commandAction } from "../src/flow/index.js";
 
 const ACTION_TOKEN = "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhY3QtNzcifQ.c2VjcmV0X2FjdGlvbl9zaWc";
 
@@ -254,11 +254,8 @@ describe("ActionContext.fromEnv() environment parsing & contracts (zero-mock)", 
     await expectAsyncError(
       () =>
         ctx.uploadActions([
-          groupAction({
-            key: "outer",
-            group: "Outer",
-            actions: [groupAction({ key: "inner", group: "Inner", actions: [commandAction({ command: "echo x" })] })],
-          }),
+          commandAction({ key: "a", dependsOn: ["b"], command: "echo 1" }),
+          commandAction({ key: "b", dependsOn: ["a"], command: "echo 2" }),
         ]),
       "flow_validation",
     );

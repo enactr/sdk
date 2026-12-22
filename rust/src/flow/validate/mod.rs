@@ -1,9 +1,8 @@
-//! Offline structural validation for [`Flow`](super::Flow) and dynamic action slices.
+//! Offline structural DAG validation for [`Flow`](super::Flow) and dynamic action slices.
 //!
-//! Executes in `O(V + E)` without network access, catching structural errors
-//! before YAML emission or RPC submission.
-
-mod rules;
+//! Executes in `O(V + E)` without network access, checking non-empty actions,
+//! unique keys, and valid, acyclic `depends_on` references. Semantic field
+//! validation, limits, and installation checks are enforced server-side.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -11,56 +10,14 @@ use crate::error::Error;
 
 use super::Flow;
 use super::actions::Action;
-use rules::{is_valid_action_key, validate_action_fields, validate_notify_rules};
 
-/// Maximum flattened actions per flow or dynamic splice.
-pub const MAX_ACTIONS: usize = 500;
-
-/// Maximum top-level inputs or `InputAction` fields.
-pub const MAX_INPUTS: usize = 25;
-
-/// Maximum notification rules per scope.
-pub const MAX_NOTIFY_RULES: usize = 10;
-
-/// Maximum byte length of `NotifyRule::title`.
-pub const MAX_NOTIFY_TITLE_BYTES: usize = 256;
-
-/// Maximum byte length of `NotifyRule::message`.
-pub const MAX_NOTIFY_MESSAGE_BYTES: usize = 4096;
-
-/// Maximum cross-flow metadata imports per flow.
-pub const MAX_METADATA_IMPORTS: usize = 64;
-
-/// Maximum byte length of an action `concurrency_group`.
-pub const MAX_CONCURRENCY_GROUP_BYTES: usize = 200;
-
-/// Validates a complete [`Flow`] structurally offline.
+/// Validates structural DAG invariants of a [`Flow`] offline.
 pub(crate) fn validate_flow(flow: &Flow) -> Result<(), Error> {
-    if flow.inputs.len() > MAX_INPUTS {
-        return Err(Error::FlowValidation(format!(
-            "flow declares {} inputs, exceeding limit of {MAX_INPUTS}",
-            flow.inputs.len()
-        )));
-    }
-    if flow.metadata.len() > MAX_METADATA_IMPORTS {
-        return Err(Error::FlowValidation(format!(
-            "flow declares {} metadata imports, exceeding limit of {MAX_METADATA_IMPORTS}",
-            flow.metadata.len()
-        )));
-    }
-    if let Some(c) = flow.concurrency
-        && c < 1
-    {
-        return Err(Error::FlowValidation(format!(
-            "flow concurrency must be >= 1, got {c}"
-        )));
-    }
-    validate_notify_rules(&flow.notify, "flow.notify")?;
     validate_actions(&flow.actions)
 }
 
-/// Validates an action slice structurally offline (for both full flows and
-/// `ActionContext::upload_actions`).
+/// Validates structural DAG invariants of an action slice offline (for both
+/// full flows and `ActionContext::upload_actions`).
 pub fn validate_actions(actions: &[Action]) -> Result<(), Error> {
     if actions.is_empty() {
         return Err(Error::FlowValidation(
@@ -68,7 +25,6 @@ pub fn validate_actions(actions: &[Action]) -> Result<(), Error> {
         ));
     }
 
-    let mut total_count = 0usize;
     let mut declared_keys = BTreeSet::new();
     let mut deps_by_key: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut all_refs: Vec<(String, String)> = Vec::new();
@@ -76,22 +32,14 @@ pub fn validate_actions(actions: &[Action]) -> Result<(), Error> {
     collect_and_check(
         actions,
         "actions",
-        false,
-        &mut total_count,
         &mut declared_keys,
         &mut deps_by_key,
         &mut all_refs,
     )?;
 
-    if total_count > MAX_ACTIONS {
-        return Err(Error::FlowValidation(format!(
-            "flattened action count {total_count} exceeds limit of {MAX_ACTIONS}"
-        )));
-    }
-
     // Verify all depends_on targets resolve to declared keys.
     for (owner, dep_key) in &all_refs {
-        if dep_key.is_empty() {
+        if dep_key.trim().is_empty() {
             return Err(Error::FlowValidation(format!(
                 "{owner}: depends_on contains an empty key"
             )));
@@ -110,25 +58,17 @@ pub fn validate_actions(actions: &[Action]) -> Result<(), Error> {
 fn collect_and_check(
     actions: &[Action],
     prefix: &str,
-    in_group: bool,
-    total_count: &mut usize,
     declared_keys: &mut BTreeSet<String>,
     deps_by_key: &mut BTreeMap<String, Vec<String>>,
     all_refs: &mut Vec<(String, String)>,
 ) -> Result<(), Error> {
     for (i, action) in actions.iter().enumerate() {
         let loc = format!("{prefix}[{i}]");
-        *total_count += 1;
-
         let common = action.common();
-        validate_notify_rules(&common.notify, &format!("{loc}.notify"))?;
 
-        if let Some(key) = common.key.as_deref() {
-            if !is_valid_action_key(key) {
-                return Err(Error::FlowValidation(format!(
-                    "{loc}: invalid action key {key:?} (must match ^[A-Za-z0-9][A-Za-z0-9._-]{{0,254}}$)"
-                )));
-            }
+        if let Some(key) = common.key.as_deref()
+            && !key.is_empty()
+        {
             if !declared_keys.insert(key.to_owned()) {
                 return Err(Error::FlowValidation(format!(
                     "{loc}: duplicate action key {key:?}"
@@ -146,14 +86,10 @@ fn collect_and_check(
             all_refs.push((loc.clone(), dep.action_key().to_owned()));
         }
 
-        validate_action_fields(action, &loc, in_group)?;
-
         if let Action::Group(g) = action {
             collect_and_check(
                 &g.actions,
                 &format!("{loc}.actions"),
-                true,
-                total_count,
                 declared_keys,
                 deps_by_key,
                 all_refs,
