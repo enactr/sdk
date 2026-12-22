@@ -980,7 +980,7 @@ def test_negative_action_specific_fields_and_flow_limits() -> None:
             bad_flow.validate()
 
 
-def test_permissions_serialization_schema_and_validation() -> None:
+def test_permissions_serialization_and_schema() -> None:
     flow = Flow(
         name="Permissions Flow",
         permissions="read-all",
@@ -1008,13 +1008,3 @@ def test_permissions_serialization_schema_and_validation() -> None:
 
     dyn = yaml.safe_load(actions_to_yaml([CommandAction(key="dyn", command="true", permissions={"contents": "write"})]))
     jsonschema.validate(instance=dyn, schema=ACTIONS_SCHEMA)
-
-    for bad in (
-        "admin",
-        {"id-token": "write"},
-        {"unknown": "read"},
-        {"contents": "admin"},
-        {"pull-requests": "read", "pull_requests": "write"},
-    ):
-        with pytest.raises(FlowValidationError):
-            Flow(permissions=bad, actions=[CommandAction(command="true")]).validate()  # type: ignore[arg-type]

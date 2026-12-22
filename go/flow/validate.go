@@ -53,7 +53,6 @@ func (f *Flow) Validate() error {
 		issues = append(issues, "flow concurrency must be >= 1")
 	}
 	validateNotify("flow", f.Notify, &issues)
-	validatePermissions("flow", f.Permissions, &issues)
 	validateActionSlice(f.Actions, &issues)
 	if len(issues) > 0 {
 		return &ValidationError{Issues: issues}

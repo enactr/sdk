@@ -11,7 +11,6 @@ use crate::error::Error;
 
 use super::Flow;
 use super::actions::Action;
-use super::permissions::validate_permissions;
 use rules::{is_valid_action_key, validate_action_fields, validate_notify_rules};
 
 /// Maximum flattened actions per flow or dynamic splice.
@@ -57,7 +56,6 @@ pub(crate) fn validate_flow(flow: &Flow) -> Result<(), Error> {
         )));
     }
     validate_notify_rules(&flow.notify, "flow.notify")?;
-    validate_permissions(flow.permissions.as_ref(), "flow")?;
     validate_actions(&flow.actions)
 }
 

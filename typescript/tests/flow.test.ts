@@ -850,22 +850,5 @@ describe("Exhaustive offline negative structural validation", () => {
       commandAction({ key: "dyn", command: "echo dyn", permissions: { contents: "write" } }),
     ]);
     expect(validateActionsSchema(parseYaml(dynamicYaml))).toBe(true);
-
-    for (const bad of [
-      "admin",
-      { "id-token": "write" },
-      { unknown: "read" },
-      { contents: "admin" },
-      { "pull-requests": "read", pull_requests: "write" },
-    ]) {
-      expectValidationError(
-        () =>
-          new Flow({
-            permissions: bad as never,
-            actions: [commandAction({ command: "echo ok" })],
-          }).validate(),
-        `bad permissions ${JSON.stringify(bad)}`,
-      );
-    }
   });
 });

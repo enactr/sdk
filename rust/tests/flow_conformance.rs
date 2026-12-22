@@ -949,7 +949,7 @@ fn negative_structural_validation_is_exhaustive() {
 }
 
 #[test]
-fn permissions_serialization_schema_and_validation() {
+fn permissions_serialization_and_schema() {
     use enactr_sdk::flow::{PermissionLevel, Permissions};
 
     let flow_validator = load_validator("flow.v1.schema.json");
@@ -999,20 +999,4 @@ fn permissions_serialization_schema_and_validation() {
     )])
     .expect("actions_to_yaml");
     assert_yaml_valid(&dyn_yaml, &actions_validator, "permissions_actions", false);
-
-    for bad in [
-        Permissions::none().scope("id-token", PermissionLevel::Write),
-        Permissions::none().scope("unknown", PermissionLevel::Read),
-        Permissions::none()
-            .scope("pull-requests", PermissionLevel::Read)
-            .scope("pull_requests", PermissionLevel::Write),
-    ] {
-        assert!(
-            Flow::new("Bad")
-                .permissions(bad)
-                .add(CommandAction::new("A", "true"))
-                .validate()
-                .is_err()
-        );
-    }
 }

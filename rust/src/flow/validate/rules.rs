@@ -9,7 +9,6 @@ use super::super::common::StringOrList;
 use super::super::deploy::{Approve, DeployMode};
 use super::super::fields::TaskActionFields;
 use super::super::notify::NotifyRule;
-use super::super::permissions::validate_permissions;
 use super::{
     MAX_CONCURRENCY_GROUP_BYTES, MAX_INPUTS, MAX_NOTIFY_MESSAGE_BYTES, MAX_NOTIFY_RULES,
     MAX_NOTIFY_TITLE_BYTES,
@@ -188,7 +187,6 @@ pub(super) fn validate_action_fields(
 
 fn validate_task_fields(task: &TaskActionFields, loc: &str) -> Result<(), Error> {
     check_positive_duration(loc, "timeout", task.timeout)?;
-    validate_permissions(task.permissions.as_ref(), loc)?;
 
     if let Some(c) = task.concurrency {
         if c < 1 {

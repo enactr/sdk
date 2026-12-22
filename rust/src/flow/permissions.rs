@@ -1,10 +1,11 @@
 //! Typed `permissions:` declarations for Enactr flows and task actions.
+//!
+//! Semantic validation of scope names and installation grants is enforced
+//! server-side.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde::{Serialize, Serializer};
-
-use crate::error::Error;
 
 /// Access level granted to a single repository permission scope.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -70,43 +71,4 @@ impl Serialize for Permissions {
             Self::Scopes(map) => map.serialize(serializer),
         }
     }
-}
-
-fn normalize_scope(raw: &str) -> Result<&'static str, String> {
-    match raw {
-        "id-token" | "id_token" => {
-            Err("\"id-token\" is not a supported GitHub App installation permission".to_owned())
-        }
-        "actions" => Ok("actions"),
-        "checks" => Ok("checks"),
-        "contents" => Ok("contents"),
-        "deployments" => Ok("deployments"),
-        "discussions" => Ok("discussions"),
-        "environments" => Ok("environments"),
-        "issues" => Ok("issues"),
-        "metadata" => Ok("metadata"),
-        "packages" => Ok("packages"),
-        "pages" => Ok("pages"),
-        "pull-requests" | "pull_requests" => Ok("pull_requests"),
-        "security-events" | "security_events" => Ok("security_events"),
-        "statuses" => Ok("statuses"),
-        other => Err(format!("unknown permission scope {other:?}")),
-    }
-}
-
-pub(crate) fn validate_permissions(perms: Option<&Permissions>, loc: &str) -> Result<(), Error> {
-    let Some(Permissions::Scopes(map)) = perms else {
-        return Ok(());
-    };
-    let mut seen = BTreeSet::new();
-    for key in map.keys() {
-        let canonical = normalize_scope(key)
-            .map_err(|e| Error::FlowValidation(format!("{loc}.permissions: {e}")))?;
-        if !seen.insert(canonical) {
-            return Err(Error::FlowValidation(format!(
-                "{loc}.permissions: duplicate permission scope {canonical:?}"
-            )));
-        }
-    }
-    Ok(())
 }

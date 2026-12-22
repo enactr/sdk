@@ -136,7 +136,6 @@ func (t *taskProps) validateTask(path string, issues *[]string) {
 	if t.timeout < 0 {
 		*issues = append(*issues, fmt.Sprintf("%s: timeout must not be negative", path))
 	}
-	validatePermissions(path, t.permissions, issues)
 }
 
 func setStringMap(m *map[string]string, k, v string) {

@@ -927,7 +927,7 @@ func TestSkipMarshalingAndExplicitFalseFlags(t *testing.T) {
 	checkDoc("JSON", jsonDoc)
 }
 
-func TestPermissionsSerializationAndValidation(t *testing.T) {
+func TestPermissionsSerialization(t *testing.T) {
 	f := New("Permissions Flow").
 		Permissions(PermissionsReadAll()).
 		Add(
@@ -971,19 +971,5 @@ func TestPermissionsSerializationAndValidation(t *testing.T) {
 	}
 	if acts[2].(map[string]any)["permissions"] != "write-all" {
 		t.Fatalf("write-all permissions = %#v", acts[2].(map[string]any)["permissions"])
-	}
-
-	for _, bad := range []Permissions{
-		PermissionsScopes(map[string]PermissionLevel{"id-token": PermissionWrite}),
-		PermissionsScopes(map[string]PermissionLevel{"unknown": PermissionRead}),
-		PermissionsScopes(map[string]PermissionLevel{"contents": PermissionLevel("admin")}),
-		PermissionsScopes(map[string]PermissionLevel{
-			"pull-requests": PermissionRead,
-			"pull_requests": PermissionWrite,
-		}),
-	} {
-		if err := New("Bad").Permissions(bad).Add(Command("A").Run("true")).Validate(); err == nil {
-			t.Fatalf("expected validation error for %#v", bad)
-		}
 	}
 }
