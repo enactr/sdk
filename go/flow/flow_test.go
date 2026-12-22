@@ -628,17 +628,11 @@ func TestValidationNegativeCases(t *testing.T) {
 		assertValidationErr(t, ValidateActions([]Action{nil}), "action is nil")
 	})
 
-	t.Run("duplicate keys and invalid key chars", func(t *testing.T) {
+	t.Run("duplicate keys", func(t *testing.T) {
 		assertValidationErr(t, ValidateActions([]Action{
 			Command("a").Key("dup").Run("echo a"),
 			Group("g", Command("b").Key("dup").Run("echo b")),
 		}), "duplicate action key")
-
-		for _, badKey := range []string{"-leading", ".dot", "has space", "a/b", "a:b", "a.b", strings.Repeat("k", 129)} {
-			assertValidationErr(t, ValidateActions([]Action{
-				Command("a").Key(badKey).Run("echo a"),
-			}), "invalid action key")
-		}
 	})
 
 	t.Run("depends_on unknown, empty, self, 2-node, and 3-node cycles", func(t *testing.T) {
@@ -666,185 +660,13 @@ func TestValidationNegativeCases(t *testing.T) {
 		}), "cycle")
 	})
 
-	t.Run("empty group and nested group", func(t *testing.T) {
-		assertValidationErr(t, ValidateActions([]Action{
-			Group("empty-group"),
-		}), "at least one action")
-
-		assertValidationErr(t, ValidateActions([]Action{
-			Group("outer", Group("inner", Command("x").Run("true"))),
-		}), "nested group")
-	})
-
-	t.Run("over 500 actions", func(t *testing.T) {
-		acts := make([]Action, 501)
-		for i := range acts {
-			acts[i] = Command("x").Run("echo x")
-		}
-		assertValidationErr(t, ValidateActions(acts), "max 500")
-	})
-
-	t.Run("concurrency bounds and missing concurrency_group", func(t *testing.T) {
-		assertValidationErr(t, New("neg-flow-conc").Concurrency(0).Add(Command("a").Run("true")).Validate(), "concurrency must be >= 1")
-		assertValidationErr(t, New("neg-flow-conc2").Concurrency(-3).Add(Command("a").Run("true")).Validate(), "concurrency must be >= 1")
-
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Concurrency(2, "").Run("true"),
-		}), "non-empty concurrency_group")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Concurrency(2, "   ").Run("true"),
-		}), "non-empty concurrency_group")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Concurrency(-1, "grp").Run("true"),
-		}), "concurrency must be >= 1")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Concurrency(0, "grp").Run("true"),
-		}), "concurrency must be >= 1")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Concurrency(1, strings.Repeat("g", 201)).Run("true"),
-		}), "exceeds 200")
-		assertValidationErr(t, ValidateActions([]Action{
-			Build("b", BuildSpec{}).Concurrency(1, ""),
-		}), "non-empty concurrency_group")
-	})
-
-	t.Run("invalid negative durations", func(t *testing.T) {
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("c").Timeout(-time.Second).Run("true"),
-		}), "timeout must not be negative")
-		assertValidationErr(t, ValidateActions([]Action{
-			Helm("h", HelmSpec{Release: "app", Chart: "./c", Timeout: -time.Second}),
-		}), "helm.timeout must not be negative")
-		assertValidationErr(t, ValidateActions([]Action{
-			Kustomize("k", KustomizeSpec{Timeout: -time.Second}),
-		}), "kustomize.timeout must not be negative")
-		assertValidationErr(t, ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{LockTimeout: -time.Second}),
-		}), "terraform.lock_timeout must not be negative")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", MaxWait: -time.Second}),
-		}), "ai.max_wait must not be negative")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", ToolTimeout: -time.Second}),
-		}), "ai.tool_timeout must not be negative")
-	})
-
-	t.Run("invalid command, build, deploy, ai, block, input, and trigger fields", func(t *testing.T) {
-		// Command
-		assertValidationErr(t, ValidateActions([]Action{Command("empty")}), "at least one command")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("bad").Uses("alpine:3.21").Remote("host:22").Run("echo bad"),
-		}), "mutually exclusive")
-		assertValidationErr(t, ValidateActions([]Action{
-			Command("bad").Parallelism(-1).Run("true"),
-		}), "parallelism")
-
-		// Build
-		assertValidationErr(t, ValidateActions([]Action{
-			Build("b", BuildSpec{Cache: CacheMode("invalid")}),
-		}), "invalid build.cache")
-
-		// Helm
-		assertValidationErr(t, ValidateActions([]Action{
-			Helm("h", HelmSpec{Chart: "./c"}),
-		}), "helm.release is required")
-		assertValidationErr(t, ValidateActions([]Action{
-			Helm("h", HelmSpec{Release: "app"}),
-		}), "helm.chart is required")
-		assertValidationErr(t, ValidateActions([]Action{
-			Helm("h", HelmSpec{Release: "app", Chart: "./c", Mode: DeployMode("bogus")}),
-		}), "invalid helm mode")
-		assertValidationErr(t, ValidateActions([]Action{
-			Helm("h", HelmSpec{Release: "app", Chart: "./c", Mode: DeployPlan, Approve: ApproveBool(true)}),
-		}), "mode=plan cannot enable approve")
-
-		// Terraform
-		assertValidationErr(t, ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{Engine: TerraformEngine("pulumi")}),
-		}), "invalid terraform.engine")
-		assertValidationErr(t, ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{Mode: DeployMode("bogus")}),
-		}), "invalid terraform mode")
-		assertValidationErr(t, ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{Mode: DeployPlan, Approve: ApprovePrompt("ok?")}),
-		}), "mode=plan cannot enable approve")
-		assertValidationErr(t, ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{Parallelism: -2}),
-		}), "terraform.parallelism")
+	t.Run("server-validated semantic fields pass SDK structural validation", func(t *testing.T) {
 		if err := ValidateActions([]Action{
-			Terraform("tf", TerraformSpec{Mode: DeployPlan, Approve: ApproveBool(false)}),
+			Helm("h", HelmSpec{Release: "app", Chart: "./c"}).Concurrency(0, ""),
+			Group("outer", Group("inner", Command("x").Key("step-v1").Run("true"))),
 		}); err != nil {
-			t.Fatalf("DeployPlan with ApproveBool(false) should pass, got %v", err)
+			t.Fatalf("expected structural validation to pass, got %v", err)
 		}
-
-		// Kustomize
-		assertValidationErr(t, ValidateActions([]Action{
-			Kustomize("k", KustomizeSpec{Mode: DeployMode("bogus")}),
-		}), "invalid kustomize mode")
-		assertValidationErr(t, ValidateActions([]Action{
-			Kustomize("k", KustomizeSpec{Mode: DeployPlan, Approve: ApproveBool(true)}),
-		}), "mode=plan cannot enable approve")
-
-		// AI
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{}),
-		}), "ai.model is required")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", Mode: AIMode("root")}),
-		}), "invalid ai.mode")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", Mode: AIMode("workspace")}),
-		}), "invalid ai.mode")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", MaxTokens: -1}),
-		}), "ai.max_tokens")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", MaxTurns: -1}),
-		}), "ai.max_turns")
-		assertValidationErr(t, ValidateActions([]Action{
-			AI("a", AISpec{Model: "m", MaxToolOutputBytes: -1}),
-		}), "ai.max_tool_output_bytes")
-
-		// Block, Input, Trigger
-		assertValidationErr(t, ValidateActions([]Action{Block("")}), "block label is required")
-		assertValidationErr(t, ValidateActions([]Action{Input("")}), "input label is required")
-		ib := Input("gate")
-		for i := range 26 {
-			ib.Field("f_"+string(rune('a'+i)), InputSpec{Type: InputString})
-		}
-		assertValidationErr(t, ValidateActions([]Action{ib}), "max 25")
-		assertValidationErr(t, ValidateActions([]Action{Trigger("")}), "trigger flow reference is required")
-	})
-
-	t.Run("top-level limits and notify bounds", func(t *testing.T) {
-		fb := New("limits").Add(Command("ok").Run("true"))
-		for i := range 26 {
-			fb.Input("in_"+string(rune('a'+i)), InputSpec{Type: InputString})
-		}
-		assertValidationErr(t, fb.Validate(), "max 25")
-
-		fbMeta := New("meta-limits").Add(Command("ok").Run("true"))
-		for i := range 65 {
-			fbMeta.ImportMetadata(strings.Repeat("a", 1)+string(rune('0'+i/10))+string(rune('0'+i%10)), MetadataImport{Flow: "enactr://x/y"})
-		}
-		assertValidationErr(t, fbMeta.Validate(), "max 64")
-
-		fbNotifyCount := New("notify-count").Add(Command("ok").Run("true"))
-		for range 11 {
-			fbNotifyCount.Notify(NotifyRule{Channel: "slack"})
-		}
-		assertValidationErr(t, fbNotifyCount.Validate(), "max 10")
-
-		fbNotifyEmptyChan := New("notify-chan").Add(Command("ok").Run("true")).Notify(NotifyRule{})
-		assertValidationErr(t, fbNotifyEmptyChan.Validate(), "channel is required")
-
-		fbNotifyTitle := New("notify-title").Add(Command("ok").Run("true")).
-			Notify(NotifyRule{Channel: "slack", Title: strings.Repeat("a", 257)})
-		assertValidationErr(t, fbNotifyTitle.Validate(), "exceeds 256")
-
-		fbNotifyMsg := New("notify-msg").Add(Command("ok").Run("true")).
-			Notify(NotifyRule{Channel: "slack", Message: strings.Repeat("b", 4097)})
-		assertValidationErr(t, fbNotifyMsg.Validate(), "exceeds 4096")
 	})
 }
 

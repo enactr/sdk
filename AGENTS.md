@@ -12,6 +12,7 @@
 
 - **Generated code**: Never hand-edit generated protobuf/Connect bindings. Update `protos/` and re-run each SDK's codegen.
 - **Public surface boundary**: Keep SDKs strictly scoped to public unary control-plane RPCs, in-pod `ActionContext`, and forward-only Flow authoring. Do not add Console-only/internal services, `from_yaml()` parsers, or streaming log clients.
+- **Flow validation scope**: Offline flow validation (`validate()` / `ValidateActions()`) checks only graph structure (non-empty `actions`, unique action keys, and valid, acyclic `depends_on` references). Leave field-level rules, enum/scope allowlists, and numeric/size limits to the Enactr API on submission so SDKs remain forward-compatible as the flow schema evolves.
 - **Secret redaction**: Never expose raw API tokens, ES256 JWTs, action tokens, or secret values in `Debug`/`Display`/`String`/`__repr__`, logs, or error messages.
 - **Idempotent-only retries**: Only `POST /auth/token` and explicitly read-only unary RPCs may be retried automatically; mutations must never be auto-retried.
 

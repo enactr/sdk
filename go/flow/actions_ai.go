@@ -2,7 +2,6 @@ package flow
 
 import (
 	"encoding/json"
-	"fmt"
 	"time"
 )
 
@@ -173,31 +172,6 @@ func (b *AIBuilder) Pull(refs ...StorageRef) *AIBuilder {
 
 func (b *AIBuilder) actionKey() string           { return b.key }
 func (b *AIBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *AIBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *AIBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	if b.spec.Model == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.model is required", path))
-	}
-	if b.spec.Mode != "" && b.spec.Mode != AIModeRead && b.spec.Mode != AIModeMutate {
-		*issues = append(*issues, fmt.Sprintf("%s: invalid ai.mode %q", path, b.spec.Mode))
-	}
-	if b.spec.MaxWait < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.max_wait must not be negative", path))
-	}
-	if b.spec.ToolTimeout < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.tool_timeout must not be negative", path))
-	}
-	if b.spec.MaxTokens < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.max_tokens must be >= 1", path))
-	}
-	if b.spec.MaxTurns < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.max_turns must be >= 1", path))
-	}
-	if b.spec.MaxToolOutputBytes < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: ai.max_tool_output_bytes must be >= 1", path))
-	}
-}
 func (b *AIBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)

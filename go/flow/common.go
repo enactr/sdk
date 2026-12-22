@@ -1,16 +1,9 @@
 package flow
 
-import (
-	"fmt"
-	"strings"
-)
-
 // Action is implemented by all 11 Enactr action builders.
 type Action interface {
 	actionKey() string
 	actionDeps() []DependencyRef
-	actionNotify() []NotifyRule
-	validateSelf(path string, issues *[]string)
 	toMap() map[string]any
 }
 
@@ -119,22 +112,6 @@ func (t *taskProps) applyToMap(m map[string]any) {
 	}
 	if len(t.pull) > 0 {
 		m["pull"] = t.pull
-	}
-}
-
-func (t *taskProps) validateTask(path string, issues *[]string) {
-	if t.concurrency != nil {
-		if *t.concurrency < 1 {
-			*issues = append(*issues, fmt.Sprintf("%s: concurrency must be >= 1", path))
-		} else if strings.TrimSpace(t.concurrencyGroup) == "" {
-			*issues = append(*issues, fmt.Sprintf("%s: concurrency requires a non-empty concurrency_group", path))
-		}
-	}
-	if len(t.concurrencyGroup) > 200 {
-		*issues = append(*issues, fmt.Sprintf("%s: concurrency_group exceeds 200 bytes", path))
-	}
-	if t.timeout < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: timeout must not be negative", path))
 	}
 }
 

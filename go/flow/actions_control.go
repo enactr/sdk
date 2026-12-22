@@ -1,7 +1,5 @@
 package flow
 
-import "fmt"
-
 // GroupBuilder builds a parallel child `group:` action.
 type GroupBuilder struct {
 	commonProps
@@ -50,17 +48,6 @@ func (b *GroupBuilder) Agent(k, v string) *GroupBuilder {
 
 func (b *GroupBuilder) actionKey() string           { return b.key }
 func (b *GroupBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *GroupBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *GroupBuilder) validateSelf(path string, issues *[]string) {
-	if len(b.actions) == 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: group must contain at least one action", path))
-	}
-	for i, child := range b.actions {
-		if _, isGroup := child.(*GroupBuilder); isGroup {
-			*issues = append(*issues, fmt.Sprintf("%s.actions[%d]: nested group actions are not allowed", path, i))
-		}
-	}
-}
 func (b *GroupBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.commonProps.applyToMap(m)
@@ -117,10 +104,8 @@ func (b *WaitBuilder) ContinueOnFailure(v bool) *WaitBuilder {
 	return b
 }
 
-func (b *WaitBuilder) actionKey() string              { return b.key }
-func (b *WaitBuilder) actionDeps() []DependencyRef    { return b.dependsOn }
-func (b *WaitBuilder) actionNotify() []NotifyRule     { return b.notify }
-func (b *WaitBuilder) validateSelf(string, *[]string) {}
+func (b *WaitBuilder) actionKey() string           { return b.key }
+func (b *WaitBuilder) actionDeps() []DependencyRef { return b.dependsOn }
 func (b *WaitBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.commonProps.applyToMap(m)
@@ -173,12 +158,6 @@ func (b *BlockBuilder) Prompt(p string) *BlockBuilder { b.prompt = p; return b }
 
 func (b *BlockBuilder) actionKey() string           { return b.key }
 func (b *BlockBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *BlockBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *BlockBuilder) validateSelf(path string, issues *[]string) {
-	if b.block == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: block label is required", path))
-	}
-}
 func (b *BlockBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.commonProps.applyToMap(m)
@@ -235,15 +214,6 @@ func (b *InputBuilder) Field(name string, spec InputSpec) *InputBuilder {
 
 func (b *InputBuilder) actionKey() string           { return b.key }
 func (b *InputBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *InputBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *InputBuilder) validateSelf(path string, issues *[]string) {
-	if b.input == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: input label is required", path))
-	}
-	if len(b.fields) > MaxInputs {
-		*issues = append(*issues, fmt.Sprintf("%s: input gate declares %d fields (max %d)", path, len(b.fields), MaxInputs))
-	}
-}
 func (b *InputBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.commonProps.applyToMap(m)
@@ -322,12 +292,6 @@ func (b *TriggerBuilder) SoftFailExitCodes(codes ...ExitStatus) *TriggerBuilder 
 
 func (b *TriggerBuilder) actionKey() string           { return b.key }
 func (b *TriggerBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *TriggerBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *TriggerBuilder) validateSelf(path string, issues *[]string) {
-	if b.trigger == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: trigger flow reference is required", path))
-	}
-}
 func (b *TriggerBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.commonProps.applyToMap(m)

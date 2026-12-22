@@ -2,7 +2,6 @@ package flow
 
 import (
 	"encoding/json"
-	"fmt"
 	"time"
 )
 
@@ -135,19 +134,6 @@ func (b *CommandBuilder) Push(refs ...StorageRef) *CommandBuilder {
 
 func (b *CommandBuilder) actionKey() string           { return b.key }
 func (b *CommandBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *CommandBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *CommandBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	if len(b.commands) == 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: command action must specify at least one command", path))
-	}
-	if b.uses != "" && b.remote != "" {
-		*issues = append(*issues, fmt.Sprintf("%s: uses and remote are mutually exclusive", path))
-	}
-	if b.parallelism < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: parallelism must be >= 1", path))
-	}
-}
 func (b *CommandBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)
@@ -325,13 +311,6 @@ func (b *BuildBuilder) Pull(refs ...StorageRef) *BuildBuilder {
 
 func (b *BuildBuilder) actionKey() string           { return b.key }
 func (b *BuildBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *BuildBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *BuildBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	if b.spec.Cache != "" && b.spec.Cache != CacheRegistry && b.spec.Cache != CacheLocal && b.spec.Cache != CacheNone {
-		*issues = append(*issues, fmt.Sprintf("%s: invalid build.cache %q", path, b.spec.Cache))
-	}
-}
 func (b *BuildBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)

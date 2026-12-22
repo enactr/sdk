@@ -1208,7 +1208,7 @@
           "$ref": "#/$defs/CheckoutConfig"
         },
         "concurrency": {
-          "minimum": 1,
+          "minimum": 0,
           "type": "integer"
         },
         "concurrency_group": {

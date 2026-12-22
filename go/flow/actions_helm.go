@@ -1,9 +1,6 @@
 package flow
 
-import (
-	"fmt"
-	"time"
-)
+import "time"
 
 // HelmRepoAuth configures basic authentication for an HTTP Helm chart repository.
 type HelmRepoAuth struct {
@@ -153,23 +150,6 @@ func (b *HelmBuilder) Pull(refs ...StorageRef) *HelmBuilder {
 
 func (b *HelmBuilder) actionKey() string           { return b.key }
 func (b *HelmBuilder) actionDeps() []DependencyRef { return b.dependsOn }
-func (b *HelmBuilder) actionNotify() []NotifyRule  { return b.notify }
-func (b *HelmBuilder) validateSelf(path string, issues *[]string) {
-	b.taskProps.validateTask(path, issues)
-	if b.spec.Release == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: helm.release is required", path))
-	}
-	if b.spec.Chart == "" {
-		*issues = append(*issues, fmt.Sprintf("%s: helm.chart is required", path))
-	}
-	validateDeployMode(path, "helm", b.spec.Mode, issues)
-	if b.spec.Mode == DeployPlan && b.spec.Approve.IsEnabled() {
-		*issues = append(*issues, fmt.Sprintf("%s: helm mode=plan cannot enable approve", path))
-	}
-	if b.spec.Timeout < 0 {
-		*issues = append(*issues, fmt.Sprintf("%s: helm.timeout must not be negative", path))
-	}
-}
 func (b *HelmBuilder) toMap() map[string]any {
 	m := make(map[string]any)
 	b.taskProps.applyToMap(m)
