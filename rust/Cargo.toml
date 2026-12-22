@@ -1,6 +1,6 @@
 [package]
 name = "enactr-sdk"
-version = "0.0.1-rc.1"
+version = "0.0.1-rc.2"
 edition = "2024"
 rust-version = "1.88"
 description = "Public Rust SDK for Enactr — control-plane API client, in-pod ActionContext, and forward-only Flow authoring"
