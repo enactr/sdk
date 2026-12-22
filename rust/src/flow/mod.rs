@@ -14,6 +14,7 @@ mod fields;
 mod inputs;
 mod kustomize;
 mod notify;
+mod permissions;
 mod storage;
 mod terraform;
 mod triggers;
@@ -43,6 +44,7 @@ pub use kustomize::{KustomizeAction, KustomizeImage, KustomizeSpec};
 pub use notify::{
     NotifyEvent, NotifyRule, PagerDutyRuleOptions, PagerDutySeverity, SlackRuleOptions,
 };
+pub use permissions::{PermissionLevel, Permissions};
 pub use storage::{
     CheckoutConfig, CommitVerification, HttpStorageBackend, LocalStorageBackend, S3StorageBackend,
     StorageAuth, StorageConfig, StorageRef, StorageScope, Submodules,
@@ -89,6 +91,8 @@ pub struct Flow {
     pub notify: Vec<NotifyRule>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub checkout: Option<CheckoutConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<Permissions>,
     pub actions: Vec<Action>,
 }
 
@@ -168,6 +172,11 @@ impl Flow {
 
     pub fn checkout(mut self, cfg: CheckoutConfig) -> Self {
         self.checkout = Some(cfg);
+        self
+    }
+
+    pub fn permissions(mut self, permissions: Permissions) -> Self {
+        self.permissions = Some(permissions);
         self
     }
 

@@ -25,6 +25,7 @@ type Flow struct {
 	Concurrency *int
 	Notify      []NotifyRule
 	Checkout    *CheckoutConfig
+	Permissions *Permissions
 	Actions     []Action
 }
 
@@ -44,6 +45,7 @@ type flowDoc struct {
 	Concurrency *int                      `yaml:"concurrency,omitempty" json:"concurrency,omitempty"`
 	Notify      []NotifyRule              `yaml:"notify,omitempty" json:"notify,omitempty"`
 	Checkout    *CheckoutConfig           `yaml:"checkout,omitempty" json:"checkout,omitempty"`
+	Permissions *Permissions              `yaml:"permissions,omitempty" json:"permissions,omitempty"`
 	Actions     []map[string]any          `yaml:"actions" json:"actions"`
 }
 
@@ -70,6 +72,7 @@ func (f *Flow) toDoc() flowDoc {
 		Concurrency: f.Concurrency,
 		Notify:      f.Notify,
 		Checkout:    f.Checkout,
+		Permissions: f.Permissions,
 		Actions:     acts,
 	}
 }
@@ -215,6 +218,12 @@ func (b *FlowBuilder) Notify(rule NotifyRule) *FlowBuilder {
 func (b *FlowBuilder) Checkout(cfg CheckoutConfig) *FlowBuilder {
 	c := cfg
 	b.flow.Checkout = &c
+	return b
+}
+
+func (b *FlowBuilder) Permissions(p Permissions) *FlowBuilder {
+	cp := p
+	b.flow.Permissions = &cp
 	return b
 }
 

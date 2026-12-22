@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use super::common::{DependencyRef, MatrixConfig, RetryConfig, Skip, SoftFail, StringOrList};
 use super::notify::NotifyRule;
+use super::permissions::Permissions;
 use super::storage::{CheckoutConfig, StorageRef};
 use super::triggers::opt_duration;
 
@@ -63,6 +64,8 @@ pub struct TaskActionFields {
     pub variables: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub checkout: Option<CheckoutConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<Permissions>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pull: Vec<StorageRef>,
 }
@@ -239,6 +242,14 @@ macro_rules! impl_task_builders {
 
             pub fn checkout(mut self, cfg: crate::flow::storage::CheckoutConfig) -> Self {
                 self.task.checkout = Some(cfg);
+                self
+            }
+
+            pub fn permissions(
+                mut self,
+                permissions: crate::flow::permissions::Permissions,
+            ) -> Self {
+                self.task.permissions = Some(permissions);
                 self
             }
 

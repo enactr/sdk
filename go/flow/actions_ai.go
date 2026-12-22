@@ -161,6 +161,11 @@ func (b *AIBuilder) Checkout(cfg CheckoutConfig) *AIBuilder {
 	b.checkout = &cp
 	return b
 }
+func (b *AIBuilder) Permissions(p Permissions) *AIBuilder {
+	cp := p
+	b.permissions = &cp
+	return b
+}
 func (b *AIBuilder) Pull(refs ...StorageRef) *AIBuilder {
 	b.pull = append(b.pull, refs...)
 	return b

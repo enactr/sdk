@@ -149,6 +149,11 @@ func (b *KustomizeBuilder) Checkout(cfg CheckoutConfig) *KustomizeBuilder {
 	b.checkout = &cp
 	return b
 }
+func (b *KustomizeBuilder) Permissions(p Permissions) *KustomizeBuilder {
+	cp := p
+	b.permissions = &cp
+	return b
+}
 func (b *KustomizeBuilder) Pull(refs ...StorageRef) *KustomizeBuilder {
 	b.pull = append(b.pull, refs...)
 	return b

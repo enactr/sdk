@@ -810,4 +810,62 @@ describe("Exhaustive offline negative structural validation", () => {
       "duplicate storage backend name",
     );
   });
+
+  it("serializes and validates flow and action permissions against JSON Schemas", () => {
+    const flow = new Flow({
+      name: "Permissions Flow",
+      permissions: "read-all",
+      actions: [
+        commandAction({
+          key: "publish",
+          command: "echo publish",
+          permissions: { contents: "write", "pull-requests": "write", issues: "none" },
+        }),
+        commandAction({
+          key: "no-cred",
+          command: "echo isolated",
+          permissions: {},
+        }),
+        commandAction({
+          key: "write-all",
+          command: "echo all",
+          permissions: "write-all",
+        }),
+      ],
+    });
+
+    const parsed = parseYaml(flow.toYaml()) as Record<string, unknown>;
+    expect(validateFlowSchema(parsed)).toBe(true);
+    expect(parsed["permissions"]).toBe("read-all");
+    const acts = parsed["actions"] as Array<Record<string, unknown>>;
+    expect(acts[0]?.["permissions"]).toEqual({
+      contents: "write",
+      "pull-requests": "write",
+      issues: "none",
+    });
+    expect(acts[1]?.["permissions"]).toEqual({});
+    expect(acts[2]?.["permissions"]).toBe("write-all");
+
+    const dynamicYaml = actionsToYaml([
+      commandAction({ key: "dyn", command: "echo dyn", permissions: { contents: "write" } }),
+    ]);
+    expect(validateActionsSchema(parseYaml(dynamicYaml))).toBe(true);
+
+    for (const bad of [
+      "admin",
+      { "id-token": "write" },
+      { unknown: "read" },
+      { contents: "admin" },
+      { "pull-requests": "read", pull_requests: "write" },
+    ]) {
+      expectValidationError(
+        () =>
+          new Flow({
+            permissions: bad as never,
+            actions: [commandAction({ command: "echo ok" })],
+          }).validate(),
+        `bad permissions ${JSON.stringify(bad)}`,
+      );
+    }
+  });
 });

@@ -926,3 +926,64 @@ func TestSkipMarshalingAndExplicitFalseFlags(t *testing.T) {
 	}
 	checkDoc("JSON", jsonDoc)
 }
+
+func TestPermissionsSerializationAndValidation(t *testing.T) {
+	f := New("Permissions Flow").
+		Permissions(PermissionsReadAll()).
+		Add(
+			Command("Publish").
+				Key("publish").
+				Permissions(PermissionsScopes(map[string]PermissionLevel{
+					"contents":      PermissionWrite,
+					"pull-requests": PermissionWrite,
+					"issues":        PermissionNone,
+				})).
+				Run("echo publish"),
+			Command("NoCred").
+				Key("no-cred").
+				Permissions(PermissionsNone()).
+				Run("echo isolated"),
+			Command("WriteAll").
+				Key("write-all").
+				Permissions(PermissionsWriteAll()).
+				Run("echo write-all"),
+		)
+
+	raw, err := f.ToYAML()
+	if err != nil {
+		t.Fatalf("ToYAML failed: %v", err)
+	}
+	var doc map[string]any
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("unmarshal YAML: %v\n%s", err, string(raw))
+	}
+	if doc["permissions"] != "read-all" {
+		t.Fatalf("flow permissions = %#v, want read-all", doc["permissions"])
+	}
+	acts := doc["actions"].([]any)
+	pubPerms := acts[0].(map[string]any)["permissions"].(map[string]any)
+	if pubPerms["contents"] != "write" || pubPerms["pull-requests"] != "write" || pubPerms["issues"] != "none" {
+		t.Fatalf("unexpected publish permissions: %#v", pubPerms)
+	}
+	nonePerms := acts[1].(map[string]any)["permissions"].(map[string]any)
+	if len(nonePerms) != 0 {
+		t.Fatalf("expected empty permissions map, got %#v", nonePerms)
+	}
+	if acts[2].(map[string]any)["permissions"] != "write-all" {
+		t.Fatalf("write-all permissions = %#v", acts[2].(map[string]any)["permissions"])
+	}
+
+	for _, bad := range []Permissions{
+		PermissionsScopes(map[string]PermissionLevel{"id-token": PermissionWrite}),
+		PermissionsScopes(map[string]PermissionLevel{"unknown": PermissionRead}),
+		PermissionsScopes(map[string]PermissionLevel{"contents": PermissionLevel("admin")}),
+		PermissionsScopes(map[string]PermissionLevel{
+			"pull-requests": PermissionRead,
+			"pull_requests": PermissionWrite,
+		}),
+	} {
+		if err := New("Bad").Permissions(bad).Add(Command("A").Run("true")).Validate(); err == nil {
+			t.Fatalf("expected validation error for %#v", bad)
+		}
+	}
+}

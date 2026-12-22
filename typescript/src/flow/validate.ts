@@ -1,6 +1,6 @@
 import { EnactrError } from "../error-base.js";
 import type { Action } from "./actions.js";
-import type { DeployApproval, NotifyRule, StorageConfig, TaskActionFields } from "./types.js";
+import type { DeployApproval, NotifyRule, Permissions, StorageConfig, TaskActionFields } from "./types.js";
 import type { FlowDefinition } from "./flow.js";
 
 const MAX_ACTIONS = 500;
@@ -16,7 +16,57 @@ const DURATION_PATTERN = /^([0-9]+[hms])+$/;
 const DEPLOY_MODES = new Set(["apply", "plan", "destroy"]);
 const TERRAFORM_ENGINES = new Set(["terraform", "opentofu"]);
 const AI_MODES = new Set(["read", "mutate"]);
+const PERMISSION_LEVELS = new Set(["read", "write", "none"]);
+const PERMISSION_SCOPES: Readonly<Record<string, string>> = {
+  actions: "actions",
+  checks: "checks",
+  contents: "contents",
+  deployments: "deployments",
+  discussions: "discussions",
+  environments: "environments",
+  issues: "issues",
+  metadata: "metadata",
+  packages: "packages",
+  pages: "pages",
+  "pull-requests": "pull_requests",
+  pull_requests: "pull_requests",
+  "security-events": "security_events",
+  security_events: "security_events",
+  statuses: "statuses",
+};
 const UTF8_ENCODER = new TextEncoder();
+
+function validatePermissions(perms: Permissions | undefined, scope: string): void {
+  if (perms === undefined) {
+    return;
+  }
+  if (typeof perms === "string") {
+    if (perms !== "read-all" && perms !== "write-all") {
+      fail(`${scope}.permissions: invalid shorthand "${perms}" (expected "read-all" or "write-all")`);
+    }
+    return;
+  }
+  if (typeof perms !== "object" || perms === null || Array.isArray(perms)) {
+    fail(`${scope}.permissions: expected "read-all", "write-all", or a scope mapping`);
+  }
+  const seen = new Set<string>();
+  for (const [key, level] of Object.entries(perms)) {
+    if (key === "id-token" || key === "id_token") {
+      fail(`${scope}.permissions: "id-token" is not a supported GitHub App installation permission`);
+    }
+    const canonical = PERMISSION_SCOPES[key];
+    if (!canonical) {
+      fail(`${scope}.permissions: unknown permission scope "${key}"`);
+    }
+    if (seen.has(canonical)) {
+      fail(`${scope}.permissions: duplicate permission scope "${canonical}"`);
+    }
+    seen.add(canonical);
+    if (typeof level !== "string" || !PERMISSION_LEVELS.has(level)) {
+      fail(`${scope}.permissions.${key}: invalid level "${String(level)}" (expected "read", "write", or "none")`);
+    }
+  }
+}
 
 function fail(message: string): never {
   throw new EnactrError("flow_validation", message);
@@ -42,6 +92,7 @@ function validateTaskFields(fields: TaskActionFields, path: string): void {
       fail(`${path}: concurrency > 0 requires a non-empty concurrency_group`);
     }
   }
+  validatePermissions(fields.permissions, path);
 }
 
 function utf8Length(value: string): number {
@@ -338,6 +389,7 @@ export function validateFlowDefinition(def: FlowDefinition): void {
     fail("flow concurrency must be an integer >= 1");
   }
   validateNotifyRules(def.notify, "flow");
+  validatePermissions(def.permissions, "flow");
   validateStorage(def.storage);
   validateActions(def.actions);
 }

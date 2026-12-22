@@ -21,7 +21,7 @@ from enactr.flow.actions import (
     TerraformAction,
     TriggerAction,
 )
-from enactr.flow.config import NotifyRule
+from enactr.flow.config import NotifyRule, Permissions
 from enactr.flow.specs import ApproveConfig, DependencyRef
 
 if TYPE_CHECKING:
@@ -42,6 +42,24 @@ _DURATION_RE = re.compile(r"^([0-9]+[hms])+$")
 _DEPLOY_MODES = frozenset({"apply", "plan", "destroy"})
 _TERRAFORM_ENGINES = frozenset({"terraform", "opentofu"})
 _AI_MODES = frozenset({"read", "mutate"})
+_PERMISSION_LEVELS = frozenset({"read", "write", "none"})
+_PERMISSION_SCOPES: dict[str, str] = {
+    "actions": "actions",
+    "checks": "checks",
+    "contents": "contents",
+    "deployments": "deployments",
+    "discussions": "discussions",
+    "environments": "environments",
+    "issues": "issues",
+    "metadata": "metadata",
+    "packages": "packages",
+    "pages": "pages",
+    "pull-requests": "pull_requests",
+    "pull_requests": "pull_requests",
+    "security-events": "security_events",
+    "security_events": "security_events",
+    "statuses": "statuses",
+}
 _NOTIFY_EVENTS = frozenset(
     {"started", "succeeded", "failed", "soft_failed", "canceled", "blocked", "recovered", "approval_required"}
 )
@@ -108,6 +126,37 @@ def _collect_actions(
             _collect_actions(action.actions, flat, in_group=True)
 
 
+def _validate_permissions(perms: Permissions | None, *, scope: str) -> None:
+    if perms is None:
+        return
+    if isinstance(perms, str):
+        if perms not in ("read-all", "write-all"):
+            raise FlowValidationError(
+                f"{scope}.permissions: invalid shorthand {perms!r} (expected 'read-all' or 'write-all')"
+            )
+        return
+    if not isinstance(perms, dict):
+        raise FlowValidationError(
+            f"{scope}.permissions: expected 'read-all', 'write-all', or a scope dict, got {type(perms).__name__}"
+        )
+    seen: set[str] = set()
+    for key, level in perms.items():
+        if key in ("id-token", "id_token"):
+            raise FlowValidationError(
+                f'{scope}.permissions: "id-token" is not a supported GitHub App installation permission'
+            )
+        canonical = _PERMISSION_SCOPES.get(key)
+        if canonical is None:
+            raise FlowValidationError(f"{scope}.permissions: unknown permission scope {key!r}")
+        if canonical in seen:
+            raise FlowValidationError(f"{scope}.permissions: duplicate permission scope {canonical!r}")
+        seen.add(canonical)
+        if not isinstance(level, str) or level not in _PERMISSION_LEVELS:
+            raise FlowValidationError(
+                f"{scope}.permissions.{key}: invalid level {level!r} (expected 'read', 'write', or 'none')"
+            )
+
+
 def _validate_task_fields(action: TaskAction, label: str) -> None:
     _validate_duration(action.timeout, field_name="timeout", scope=label)
     if action.concurrency is not None:
@@ -118,6 +167,7 @@ def _validate_task_fields(action: TaskAction, label: str) -> None:
         raise FlowValidationError(
             f"{label}: concurrency_group exceeds {MAX_CONCURRENCY_GROUP_LEN} characters"
         )
+    _validate_permissions(action.permissions, scope=label)
 
 
 def _validate_single_action(action: Action, label: str) -> None:
@@ -261,6 +311,7 @@ def validate_flow(flow: Flow) -> None:
         )
     _validate_positive_int(flow.concurrency, field_name="concurrency", scope="flow")
     _validate_notify_rules(flow.notify, scope="flow")
+    _validate_permissions(flow.permissions, scope="flow")
 
     if flow.storage is not None:
         names: set[str] = set()

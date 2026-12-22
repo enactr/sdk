@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TypeAlias
 
-from enactr.flow.config import CheckoutConfig, InputSpec, NotifyRule, StringOrList
+from enactr.flow.config import CheckoutConfig, InputSpec, NotifyRule, Permissions, StringOrList
 from enactr.flow.specs import (
     AiSpec,
     BuildSpec,
@@ -52,6 +52,7 @@ class TaskAction(CommonAction):
     secrets: dict[str, str] = field(default_factory=dict)
     variables: dict[str, str] = field(default_factory=dict)
     checkout: CheckoutConfig | None = None
+    permissions: Permissions | None = None
     pull: list[str | StorageRef] = field(default_factory=list)
 
 

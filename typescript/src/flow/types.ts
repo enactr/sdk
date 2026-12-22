@@ -196,6 +196,30 @@ export interface KubernetesAuth {
   clientKeySecret?: string;
 }
 
+export type PermissionLevel = "read" | "write" | "none";
+
+export type PermissionScope =
+  | "actions"
+  | "checks"
+  | "contents"
+  | "deployments"
+  | "discussions"
+  | "environments"
+  | "issues"
+  | "metadata"
+  | "packages"
+  | "pages"
+  | "pull-requests"
+  | "pull_requests"
+  | "security-events"
+  | "security_events"
+  | "statuses";
+
+export type Permissions =
+  | "read-all"
+  | "write-all"
+  | Readonly<Partial<Record<PermissionScope, PermissionLevel>>>;
+
 export interface CommonActionFields {
   key?: string;
   label?: string;
@@ -221,5 +245,6 @@ export interface TaskActionFields extends CommonActionFields {
   secrets?: Readonly<Record<string, string>>;
   variables?: Readonly<Record<string, string>>;
   checkout?: CheckoutConfig;
+  permissions?: Permissions;
   pull?: readonly StorageRef[];
 }

@@ -160,6 +160,11 @@ func (b *TerraformBuilder) Checkout(cfg CheckoutConfig) *TerraformBuilder {
 	b.checkout = &cp
 	return b
 }
+func (b *TerraformBuilder) Permissions(p Permissions) *TerraformBuilder {
+	cp := p
+	b.permissions = &cp
+	return b
+}
 func (b *TerraformBuilder) Pull(refs ...StorageRef) *TerraformBuilder {
 	b.pull = append(b.pull, refs...)
 	return b

@@ -6,6 +6,7 @@ import {
   serializeCheckout,
   serializeInputSpec,
   serializeNotifyRule,
+  serializePermissions,
   setIfDefined,
   type PlainObject,
 } from "./serialize-common.js";
@@ -132,6 +133,7 @@ export function serializeFlowDefinition(def: FlowDefinition): PlainObject {
     out["notify"] = def.notify.map(serializeNotifyRule);
   }
   if (def.checkout) out["checkout"] = serializeCheckout(def.checkout);
+  if (def.permissions !== undefined) out["permissions"] = serializePermissions(def.permissions);
   out["actions"] = def.actions.map(serializeAction);
   return out;
 }
