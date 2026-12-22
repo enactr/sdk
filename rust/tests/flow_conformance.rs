@@ -947,3 +947,56 @@ fn negative_structural_validation_is_exhaustive() {
         Err(Error::FlowValidation(m)) if m.contains("unknown notify event")
     ));
 }
+
+#[test]
+fn permissions_serialization_and_schema() {
+    use enactr_sdk::flow::{PermissionLevel, Permissions};
+
+    let flow_validator = load_validator("flow.v1.schema.json");
+    let actions_validator = load_validator("actions.v1.schema.json");
+
+    let flow = Flow::new("Permissions Flow")
+        .permissions(Permissions::read_all())
+        .add(
+            CommandAction::new("Publish", "echo publish")
+                .key("publish")
+                .permissions(
+                    Permissions::none()
+                        .scope("contents", PermissionLevel::Write)
+                        .scope("pull-requests", PermissionLevel::Write)
+                        .scope("issues", PermissionLevel::None),
+                ),
+        )
+        .add(
+            CommandAction::new("NoCred", "echo isolated")
+                .key("no-cred")
+                .permissions(Permissions::none()),
+        )
+        .add(
+            CommandAction::new("WriteAll", "echo all")
+                .key("write-all")
+                .permissions(Permissions::write_all()),
+        );
+
+    let yaml = flow.to_yaml().expect("to_yaml");
+    assert_yaml_valid(&yaml, &flow_validator, "permissions_flow", true);
+
+    let parsed: Value = serde_norway::from_str(&yaml).unwrap();
+    assert_eq!(parsed["permissions"], "read-all");
+    assert_eq!(parsed["actions"][0]["permissions"]["contents"], "write");
+    assert_eq!(
+        parsed["actions"][0]["permissions"]["pull-requests"],
+        "write"
+    );
+    assert_eq!(parsed["actions"][0]["permissions"]["issues"], "none");
+    assert_eq!(parsed["actions"][1]["permissions"], serde_json::json!({}));
+    assert_eq!(parsed["actions"][2]["permissions"], "write-all");
+
+    let dyn_yaml = actions_to_yaml(&[Action::from(
+        CommandAction::new("Dyn", "true")
+            .key("dyn")
+            .permissions(Permissions::none().scope("contents", PermissionLevel::Write)),
+    )])
+    .expect("actions_to_yaml");
+    assert_yaml_valid(&dyn_yaml, &actions_validator, "permissions_actions", false);
+}

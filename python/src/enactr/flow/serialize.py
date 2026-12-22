@@ -53,6 +53,7 @@ from enactr.flow.config import (
     InputSpec,
     MetadataImport,
     NotifyRule,
+    Permissions,
     ResourceSpec,
     StorageConfig,
     Triggers,
@@ -105,6 +106,10 @@ def _populate_task(action: TaskAction, out: dict[str, Any]) -> None:
         out["variables"] = dict(action.variables)
     if action.checkout is not None:
         out["checkout"] = ser_checkout(action.checkout)
+    if action.permissions is not None:
+        out["permissions"] = (
+            dict(action.permissions) if isinstance(action.permissions, dict) else action.permissions
+        )
     if action.pull:
         out["pull"] = [ser_storage_ref(r) for r in action.pull]
 
@@ -216,6 +221,7 @@ class Flow:
     concurrency: int | None = None
     notify: list[NotifyRule] = field(default_factory=list)
     checkout: CheckoutConfig | None = None
+    permissions: Permissions | None = None
     actions: list[Action] = field(default_factory=list)
 
     def add(self, *actions: Action) -> Flow:
@@ -262,6 +268,10 @@ class Flow:
             co_dict = ser_checkout(self.checkout)
             if co_dict:
                 out["checkout"] = co_dict
+        if self.permissions is not None:
+            out["permissions"] = (
+                dict(self.permissions) if isinstance(self.permissions, dict) else self.permissions
+            )
         out["actions"] = [action_to_dict(a) for a in self.actions]
         return out
 

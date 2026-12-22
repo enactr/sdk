@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 StringOrList = str | list[str]
+PermissionLevel = Literal["read", "write", "none"]
+Permissions = Literal["read-all", "write-all"] | dict[str, PermissionLevel]
 
 
 @dataclass

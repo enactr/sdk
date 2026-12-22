@@ -1221,6 +1221,9 @@
         "matrix": {
           "$ref": "#/$defs/MatrixConfig"
         },
+        "permissions": {
+          "$ref": "#/$defs/Permissions"
+        },
         "priority": {
           "type": "integer"
         },
@@ -1452,6 +1455,76 @@
         }
       },
       "type": "object"
+    },
+    "PermissionLevel": {
+      "enum": [
+        "read",
+        "write",
+        "none"
+      ],
+      "type": "string"
+    },
+    "Permissions": {
+      "oneOf": [
+        {
+          "enum": [
+            "read-all",
+            "write-all"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "actions": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "checks": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "contents": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "deployments": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "discussions": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "environments": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "issues": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "metadata": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "packages": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "pages": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "pull-requests": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "pull_requests": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "security-events": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "security_events": {
+              "$ref": "#/$defs/PermissionLevel"
+            },
+            "statuses": {
+              "$ref": "#/$defs/PermissionLevel"
+            }
+          },
+          "type": "object"
+        }
+      ]
     },
     "WaitAction": {
       "allOf": [

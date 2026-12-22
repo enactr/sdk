@@ -6,6 +6,7 @@ import type {
   KubernetesAuth,
   MatrixConfig,
   NotifyRule,
+  Permissions,
   RegistryAuth,
   RetryConfig,
   SoftFail,
@@ -76,6 +77,13 @@ export function serializeCheckout(cfg: CheckoutConfig): PlainObject {
   if (cfg.sparse) out["sparse"] = [...cfg.sparse];
   setIfDefined(out, "commit_verification", cfg.commitVerification);
   return out;
+}
+
+export function serializePermissions(perms: Permissions): unknown {
+  if (typeof perms === "string") {
+    return perms;
+  }
+  return { ...perms };
 }
 
 export function serializeDependencyRef(dep: DependencyRef): unknown {
@@ -174,5 +182,6 @@ export function applyTaskFields(out: PlainObject, fields: TaskActionFields): voi
   if (fields.secrets) out["secrets"] = { ...fields.secrets };
   if (fields.variables) out["variables"] = { ...fields.variables };
   if (fields.checkout) out["checkout"] = serializeCheckout(fields.checkout);
+  if (fields.permissions !== undefined) out["permissions"] = serializePermissions(fields.permissions);
   if (fields.pull) out["pull"] = fields.pull.map(serializeStorageRef);
 }

@@ -141,6 +141,11 @@ func (b *HelmBuilder) Checkout(cfg CheckoutConfig) *HelmBuilder {
 	b.checkout = &cp
 	return b
 }
+func (b *HelmBuilder) Permissions(p Permissions) *HelmBuilder {
+	cp := p
+	b.permissions = &cp
+	return b
+}
 func (b *HelmBuilder) Pull(refs ...StorageRef) *HelmBuilder {
 	b.pull = append(b.pull, refs...)
 	return b

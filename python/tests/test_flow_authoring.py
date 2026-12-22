@@ -978,3 +978,33 @@ def test_negative_action_specific_fields_and_flow_limits() -> None:
     ):
         with pytest.raises(FlowValidationError):
             bad_flow.validate()
+
+
+def test_permissions_serialization_and_schema() -> None:
+    flow = Flow(
+        name="Permissions Flow",
+        permissions="read-all",
+        actions=[
+            CommandAction(
+                key="publish",
+                command="echo publish",
+                permissions={"contents": "write", "pull-requests": "write", "issues": "none"},
+            ),
+            CommandAction(key="no-cred", command="echo isolated", permissions={}),
+            CommandAction(key="write-all", command="echo all", permissions="write-all"),
+        ],
+    )
+    flow.validate()
+    parsed = yaml.safe_load(flow.to_yaml())
+    jsonschema.validate(instance=parsed, schema=FLOW_SCHEMA)
+    assert parsed["permissions"] == "read-all"
+    assert parsed["actions"][0]["permissions"] == {
+        "contents": "write",
+        "pull-requests": "write",
+        "issues": "none",
+    }
+    assert parsed["actions"][1]["permissions"] == {}
+    assert parsed["actions"][2]["permissions"] == "write-all"
+
+    dyn = yaml.safe_load(actions_to_yaml([CommandAction(key="dyn", command="true", permissions={"contents": "write"})]))
+    jsonschema.validate(instance=dyn, schema=ACTIONS_SCHEMA)

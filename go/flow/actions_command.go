@@ -119,6 +119,11 @@ func (b *CommandBuilder) Checkout(cfg CheckoutConfig) *CommandBuilder {
 	b.checkout = &cp
 	return b
 }
+func (b *CommandBuilder) Permissions(p Permissions) *CommandBuilder {
+	cp := p
+	b.permissions = &cp
+	return b
+}
 func (b *CommandBuilder) Pull(refs ...StorageRef) *CommandBuilder {
 	b.pull = append(b.pull, refs...)
 	return b
@@ -306,6 +311,11 @@ func (b *BuildBuilder) Variable(envName, ref string) *BuildBuilder {
 func (b *BuildBuilder) Checkout(cfg CheckoutConfig) *BuildBuilder {
 	cp := cfg
 	b.checkout = &cp
+	return b
+}
+func (b *BuildBuilder) Permissions(p Permissions) *BuildBuilder {
+	cp := p
+	b.permissions = &cp
 	return b
 }
 func (b *BuildBuilder) Pull(refs ...StorageRef) *BuildBuilder {

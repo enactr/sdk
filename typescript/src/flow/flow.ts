@@ -5,6 +5,7 @@ import type {
   InputSpec,
   MetadataImport,
   NotifyRule,
+  Permissions,
   ResourceSpec,
   StorageConfig,
   Triggers,
@@ -27,6 +28,7 @@ export interface FlowDefinition {
   concurrency?: number;
   notify?: readonly NotifyRule[];
   checkout?: CheckoutConfig;
+  permissions?: Permissions;
   actions: readonly Action[];
 }
 

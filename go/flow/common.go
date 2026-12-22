@@ -69,6 +69,7 @@ type taskProps struct {
 	secrets          map[string]string
 	variables        map[string]string
 	checkout         *CheckoutConfig
+	permissions      *Permissions
 	pull             []StorageRef
 }
 
@@ -112,6 +113,9 @@ func (t *taskProps) applyToMap(m map[string]any) {
 	}
 	if t.checkout != nil {
 		m["checkout"] = t.checkout
+	}
+	if t.permissions != nil {
+		m["permissions"] = t.permissions
 	}
 	if len(t.pull) > 0 {
 		m["pull"] = t.pull
