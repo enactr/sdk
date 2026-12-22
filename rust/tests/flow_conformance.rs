@@ -624,7 +624,7 @@ fn negative_structural_validation_is_exhaustive() {
         validate_actions(&[
             helm.into(),
             GroupAction::new("Outer")
-                .add(GroupAction::new("Inner").add(CommandAction::new("C", "true").key("step.v1")))
+                .add(GroupAction::new("Inner").add(CommandAction::new("C", "true").key("step-v1")))
                 .into(),
         ])
         .is_ok()

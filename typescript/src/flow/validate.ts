@@ -54,7 +54,7 @@ function detectCycles(adjacency: ReadonlyMap<string, readonly string[]>): void {
 /**
  * Validates structural DAG invariants on a slice of actions offline in O(V + E):
  * non-empty actions, unique keys, and valid, acyclic depends_on targets.
- * Semantic field validation, limits, and installation checks are enforced server-side.
+ * Field-level validation and limits are enforced by the Enactr API on submission.
  */
 export function validateActions(actions: readonly Action[]): void {
   if (actions.length === 0) {

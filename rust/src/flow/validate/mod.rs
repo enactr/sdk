@@ -1,8 +1,8 @@
 //! Offline structural DAG validation for [`Flow`](super::Flow) and dynamic action slices.
 //!
 //! Executes in `O(V + E)` without network access, checking non-empty actions,
-//! unique keys, and valid, acyclic `depends_on` references. Semantic field
-//! validation, limits, and installation checks are enforced server-side.
+//! unique keys, and valid, acyclic `depends_on` references. Field-level
+//! validation and limits are enforced by the Enactr API on submission.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 

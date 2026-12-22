@@ -1,7 +1,6 @@
 """Offline structural DAG validation for Enactr Flow definitions and dynamic action slices.
 
-Semantic field validation, limits, and installation permission checks are
-enforced server-side.
+Field-level validation and limits are enforced by the Enactr API on submission.
 """
 
 from __future__ import annotations

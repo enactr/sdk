@@ -539,7 +539,7 @@ describe("Offline structural DAG validation", () => {
             groupAction({
               key: "inner",
               group: "Inner",
-              actions: [commandAction({ key: "step.v1", command: "echo ok" })],
+              actions: [commandAction({ key: "step-v1", command: "echo ok" })],
             }),
           ],
         }),

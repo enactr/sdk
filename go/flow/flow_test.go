@@ -663,7 +663,7 @@ func TestValidationNegativeCases(t *testing.T) {
 	t.Run("server-validated semantic fields pass SDK structural validation", func(t *testing.T) {
 		if err := ValidateActions([]Action{
 			Helm("h", HelmSpec{Release: "app", Chart: "./c"}).Concurrency(0, ""),
-			Group("outer", Group("inner", Command("x").Key("step.v1").Run("true"))),
+			Group("outer", Group("inner", Command("x").Key("step-v1").Run("true"))),
 		}); err != nil {
 			t.Fatalf("expected structural validation to pass, got %v", err)
 		}

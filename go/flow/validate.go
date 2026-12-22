@@ -6,8 +6,8 @@ import (
 )
 
 // ValidationError describes one or more offline structural DAG violations in a
-// Flow or dynamic action slice. Semantic field validation, limits, and
-// installation-level checks are enforced server-side.
+// Flow or dynamic action slice. Field-level validation and limits are enforced
+// by the Enactr API on submission.
 type ValidationError struct {
 	Issues []string
 }
@@ -89,7 +89,7 @@ func validateActionSlice(actions []Action, issues *[]string) {
 	for _, fa := range flat {
 		src := fa.action.actionKey()
 		for _, dep := range fa.action.actionDeps() {
-			if dep.Action == "" {
+			if strings.TrimSpace(dep.Action) == "" {
 				*issues = append(*issues, fmt.Sprintf("%s: depends_on contains empty key", fa.path))
 				continue
 			}

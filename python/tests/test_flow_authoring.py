@@ -763,7 +763,7 @@ def test_negative_empty_actions_and_duplicate_keys() -> None:
     # Server-validated semantic fields and nested groups pass SDK structural validation
     validate_actions(
         [
-            HelmAction(key="deploy.v1", helm=HelmSpec(release="app", chart="./c"), concurrency=0),
+            HelmAction(key="deploy-v1", helm=HelmSpec(release="app", chart="./c"), concurrency=0),
             GroupAction(
                 key="outer",
                 group="Outer",
