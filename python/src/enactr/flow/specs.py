@@ -243,6 +243,7 @@ class AiSpec:
     base_url: str | None = None
     api_key: str | None = None
     mode: Literal["read", "mutate"] | None = None
+    output: Literal["text", "verdict"] | None = None
     prompt: str | None = None
     prompt_file: str | None = None
     context: dict[str, str | FromMetadata] = field(default_factory=dict)

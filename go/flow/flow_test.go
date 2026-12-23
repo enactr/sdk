@@ -194,6 +194,7 @@ func TestCompleteFlowAll11ActionsYAMLAndJSON(t *testing.T) {
 				Model:              "anthropic/claude-sonnet-4-6",
 				APIKey:             "enactr://ANTHROPIC_API_KEY",
 				Mode:               AIModeRead,
+				Output:             AIOutputVerdict,
 				Namespaces:         []string{"payments"},
 				Temperature:        &temp,
 				MaxTokens:          4096,

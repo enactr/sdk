@@ -17,6 +17,14 @@ pub enum AiMode {
     Mutate,
 }
 
+/// Output contract for an [`AiAction`] (`text` or `verdict`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AiOutput {
+    Text,
+    Verdict,
+}
+
 /// Context value injected into an [`AiSpec`] (`string` or `{ from_metadata: <key> }`).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
@@ -58,6 +66,8 @@ pub struct AiSpec {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<AiMode>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub output: Option<AiOutput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt_file: Option<String>,
@@ -95,6 +105,7 @@ impl AiSpec {
             base_url: None,
             api_key: None,
             mode: None,
+            output: None,
             prompt: None,
             prompt_file: None,
             context: BTreeMap::new(),
@@ -129,6 +140,11 @@ impl AiSpec {
 
     pub fn mode(mut self, mode: AiMode) -> Self {
         self.mode = Some(mode);
+        self
+    }
+
+    pub fn output(mut self, output: AiOutput) -> Self {
+        self.output = Some(output);
         self
     }
 

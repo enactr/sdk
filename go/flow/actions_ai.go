@@ -13,6 +13,14 @@ const (
 	AIModeMutate AIMode = "mutate"
 )
 
+// AIOutput controls the output contract of an AI action ("text" or "verdict").
+type AIOutput string
+
+const (
+	AIOutputText    AIOutput = "text"
+	AIOutputVerdict AIOutput = "verdict"
+)
+
 // AIContextValue is either a literal string or a `{from_metadata: key}` reference.
 type AIContextValue struct {
 	literal      string
@@ -43,6 +51,7 @@ type AISpec struct {
 	BaseURL            string
 	APIKey             string
 	Mode               AIMode
+	Output             AIOutput
 	Prompt             string
 	PromptFile         string
 	Context            map[string]AIContextValue
@@ -65,6 +74,7 @@ type aiSpecWire struct {
 	BaseURL            string                    `yaml:"base_url,omitempty" json:"base_url,omitempty"`
 	APIKey             string                    `yaml:"api_key,omitempty" json:"api_key,omitempty"`
 	Mode               AIMode                    `yaml:"mode,omitempty" json:"mode,omitempty"`
+	Output             AIOutput                  `yaml:"output,omitempty" json:"output,omitempty"`
 	Prompt             string                    `yaml:"prompt,omitempty" json:"prompt,omitempty"`
 	PromptFile         string                    `yaml:"prompt_file,omitempty" json:"prompt_file,omitempty"`
 	Context            map[string]AIContextValue `yaml:"context,omitempty" json:"context,omitempty"`
@@ -84,7 +94,7 @@ type aiSpecWire struct {
 func (s AISpec) toWire() aiSpecWire {
 	return aiSpecWire{
 		Model: s.Model, Provider: s.Provider, BaseURL: s.BaseURL, APIKey: s.APIKey,
-		Mode: s.Mode, Prompt: s.Prompt, PromptFile: s.PromptFile, Context: s.Context,
+		Mode: s.Mode, Output: s.Output, Prompt: s.Prompt, PromptFile: s.PromptFile, Context: s.Context,
 		Namespaces: s.Namespaces, Temperature: s.Temperature, MaxTokens: s.MaxTokens,
 		MaxTurns: s.MaxTurns, ReasoningEffort: s.ReasoningEffort,
 		ToolTimeout: Duration(s.ToolTimeout), MaxToolOutputBytes: s.MaxToolOutputBytes,

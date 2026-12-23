@@ -80,6 +80,13 @@
               },
               "type": "array"
             },
+            "output": {
+              "enum": [
+                "text",
+                "verdict"
+              ],
+              "type": "string"
+            },
             "prompt": {
               "type": "string"
             },

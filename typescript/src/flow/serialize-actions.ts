@@ -140,6 +140,7 @@ function serializeAi(cfg: AiConfig): PlainObject {
   setIfDefined(out, "base_url", cfg.baseUrl);
   setIfDefined(out, "api_key", cfg.apiKey);
   setIfDefined(out, "mode", cfg.mode);
+  setIfDefined(out, "output", cfg.output);
   setIfDefined(out, "prompt", cfg.prompt);
   setIfDefined(out, "prompt_file", cfg.promptFile);
   if (cfg.context) {
