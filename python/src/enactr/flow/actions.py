@@ -110,6 +110,7 @@ class GroupAction(CommonAction):
     group: str
     actions: list[Action]
     agents: dict[str, str] = field(default_factory=dict)
+    matrix: MatrixConfig | None = None
 
 
 @dataclass(kw_only=True)
@@ -126,6 +127,7 @@ class BlockAction(CommonAction):
 
     block: str
     prompt: str | None = None
+    matrix: MatrixConfig | None = None
 
 
 @dataclass(kw_only=True)
@@ -135,6 +137,7 @@ class InputAction(CommonAction):
     input: str
     prompt: str | None = None
     fields: dict[str, InputSpec] = field(default_factory=dict)
+    matrix: MatrixConfig | None = None
 
 
 @dataclass(kw_only=True)
@@ -145,6 +148,7 @@ class TriggerAction(CommonAction):
     async_: bool = True
     run: TriggerRunConfig | None = None
     soft_fail: bool | list[SoftFailEntry] | None = None
+    matrix: MatrixConfig | None = None
 
 
 Action: TypeAlias = (

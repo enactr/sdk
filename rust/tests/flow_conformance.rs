@@ -683,3 +683,51 @@ fn permissions_serialization_and_schema() {
     .expect("actions_to_yaml");
     assert_yaml_valid(&dyn_yaml, &actions_validator, "permissions_actions", false);
 }
+
+#[test]
+fn matrix_on_group_and_control_actions_schema() {
+    let flow_validator = load_validator("flow.v1.schema.json");
+    let actions_validator = load_validator("actions.v1.schema.json");
+    let m = MatrixConfig::new(BTreeMap::from([(
+        "chart".into(),
+        vec![
+            serde_json::json!("agent-chart"),
+            serde_json::json!("cache-chart"),
+        ],
+    )]));
+
+    let actions: Vec<Action> = vec![
+        GroupAction::new("Release {{ matrix.chart }}")
+            .key("release")
+            .matrix(m.clone())
+            .add(CommandAction::new("Push", "echo {{ matrix.chart }}").key("push"))
+            .into(),
+        BlockAction::new("Approve {{ matrix.chart }}")
+            .key("approve")
+            .matrix(m.clone())
+            .into(),
+        InputAction::new("Params {{ matrix.chart }}")
+            .key("params")
+            .matrix(m.clone())
+            .into(),
+        TriggerAction::new("deploy-{{ matrix.chart }}.yaml")
+            .key("fanout")
+            .matrix(m)
+            .into(),
+    ];
+
+    let mut flow = Flow::new("Matrix Control Flow");
+    for a in actions.clone() {
+        flow = flow.add(a);
+    }
+    let yaml = flow.to_yaml().expect("to_yaml");
+    assert_yaml_valid(&yaml, &flow_validator, "matrix_control_flow", true);
+
+    let dyn_yaml = actions_to_yaml(&actions).expect("actions_to_yaml");
+    assert_yaml_valid(
+        &dyn_yaml,
+        &actions_validator,
+        "matrix_control_actions",
+        false,
+    );
+}

@@ -858,3 +858,27 @@ def test_permissions_serialization_and_schema() -> None:
 
     dyn = yaml.safe_load(actions_to_yaml([CommandAction(key="dyn", command="true", permissions={"contents": "write"})]))
     jsonschema.validate(instance=dyn, schema=ACTIONS_SCHEMA)
+
+
+def test_matrix_on_group_and_control_actions_schema() -> None:
+    m = MatrixConfig(setup={"chart": ["agent-chart", "cache-chart"]})
+    actions = [
+        GroupAction(
+            key="release",
+            group="Release {{ matrix.chart }}",
+            matrix=m,
+            actions=[CommandAction(key="push", command="echo {{ matrix.chart }}")],
+        ),
+        BlockAction(key="approve", block="Approve {{ matrix.chart }}", matrix=m),
+        InputAction(key="params", input="Params {{ matrix.chart }}", matrix=m),
+        TriggerAction(key="fanout", trigger="deploy-{{ matrix.chart }}.yaml", matrix=m),
+    ]
+    flow = Flow(name="Matrix Control Flow", actions=actions)
+    flow.validate()
+    parsed = yaml.safe_load(flow.to_yaml())
+    jsonschema.validate(instance=parsed, schema=FLOW_SCHEMA)
+    for act in parsed["actions"]:
+        assert act["matrix"] == {"setup": {"chart": ["agent-chart", "cache-chart"]}}
+
+    dyn = yaml.safe_load(actions_to_yaml(actions))
+    jsonschema.validate(instance=dyn, schema=ACTIONS_SCHEMA)

@@ -148,6 +148,8 @@ def action_to_dict(action: Action) -> dict[str, Any]:
         out["group"] = action.group
         if action.agents:
             out["agents"] = dict(action.agents)
+        if action.matrix is not None:
+            out["matrix"] = ser_matrix(action.matrix)
         out["actions"] = [action_to_dict(child) for child in action.actions]
     elif isinstance(action, WaitAction):
         out["wait"] = action.wait
@@ -155,11 +157,15 @@ def action_to_dict(action: Action) -> dict[str, Any]:
     elif isinstance(action, BlockAction):
         out["block"] = action.block
         put_if(out, "prompt", action.prompt)
+        if action.matrix is not None:
+            out["matrix"] = ser_matrix(action.matrix)
     elif isinstance(action, InputAction):
         out["input"] = action.input
         put_if(out, "prompt", action.prompt)
         if action.fields:
             out["fields"] = {k: ser_input_spec(v) for k, v in action.fields.items()}
+        if action.matrix is not None:
+            out["matrix"] = ser_matrix(action.matrix)
     elif isinstance(action, TriggerAction):
         out["trigger"] = action.trigger
         out["async"] = action.async_
@@ -176,6 +182,8 @@ def action_to_dict(action: Action) -> dict[str, Any]:
                 out["run"] = run_d
         if action.soft_fail is not None:
             out["soft_fail"] = ser_soft_fail(action.soft_fail)
+        if action.matrix is not None:
+            out["matrix"] = ser_matrix(action.matrix)
     else:
         raise TypeError(f"Unsupported action type: {type(action).__name__}")
     return out

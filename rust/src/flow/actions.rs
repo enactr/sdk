@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use super::ai::AiAction;
 use super::build::BuildAction;
-use super::common::StringOrList;
+use super::common::{MatrixConfig, StringOrList};
 use super::control::{BlockAction, InputAction, TriggerAction, WaitAction};
 use super::deploy::HelmAction;
 use super::fields::{CommonFields, TaskActionFields, impl_common_builders, impl_task_builders};
@@ -186,6 +186,8 @@ pub struct GroupAction {
     pub group: String,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub agents: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<MatrixConfig>,
     pub actions: Vec<Action>,
 }
 
@@ -195,6 +197,7 @@ impl GroupAction {
             common: CommonFields::default(),
             group: label.into(),
             agents: BTreeMap::new(),
+            matrix: None,
             actions: Vec::new(),
         }
     }
@@ -207,6 +210,11 @@ impl GroupAction {
 
     pub fn agent(mut self, k: impl Into<String>, v: impl Into<String>) -> Self {
         self.agents.insert(k.into(), v.into());
+        self
+    }
+
+    pub fn matrix(mut self, matrix: MatrixConfig) -> Self {
+        self.matrix = Some(matrix);
         self
     }
 }

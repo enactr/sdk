@@ -6,6 +6,7 @@ type GroupBuilder struct {
 	group   string
 	actions []Action
 	agents  map[string]string
+	matrix  *MatrixConfig
 }
 
 // Group starts a new parallel action group.
@@ -45,6 +46,11 @@ func (b *GroupBuilder) Agent(k, v string) *GroupBuilder {
 	setStringMap(&b.agents, k, v)
 	return b
 }
+func (b *GroupBuilder) Matrix(cfg MatrixConfig) *GroupBuilder {
+	cp := cfg
+	b.matrix = &cp
+	return b
+}
 
 func (b *GroupBuilder) actionKey() string           { return b.key }
 func (b *GroupBuilder) actionDeps() []DependencyRef { return b.dependsOn }
@@ -54,6 +60,9 @@ func (b *GroupBuilder) toMap() map[string]any {
 	m["group"] = b.group
 	if len(b.agents) > 0 {
 		m["agents"] = b.agents
+	}
+	if b.matrix != nil {
+		m["matrix"] = b.matrix
 	}
 	children := make([]map[string]any, 0, len(b.actions))
 	for _, a := range b.actions {
@@ -125,6 +134,7 @@ type BlockBuilder struct {
 	commonProps
 	block  string
 	prompt string
+	matrix *MatrixConfig
 }
 
 // Block starts a manual approval gate with the given label.
@@ -155,6 +165,11 @@ func (b *BlockBuilder) Branches(patterns ...string) *BlockBuilder {
 	return b
 }
 func (b *BlockBuilder) Prompt(p string) *BlockBuilder { b.prompt = p; return b }
+func (b *BlockBuilder) Matrix(cfg MatrixConfig) *BlockBuilder {
+	cp := cfg
+	b.matrix = &cp
+	return b
+}
 
 func (b *BlockBuilder) actionKey() string           { return b.key }
 func (b *BlockBuilder) actionDeps() []DependencyRef { return b.dependsOn }
@@ -165,6 +180,9 @@ func (b *BlockBuilder) toMap() map[string]any {
 	if b.prompt != "" {
 		m["prompt"] = b.prompt
 	}
+	if b.matrix != nil {
+		m["matrix"] = b.matrix
+	}
 	return m
 }
 
@@ -174,6 +192,7 @@ type InputBuilder struct {
 	input  string
 	prompt string
 	fields map[string]InputSpec
+	matrix *MatrixConfig
 }
 
 // Input starts a typed operator input gate with the given label.
@@ -211,6 +230,11 @@ func (b *InputBuilder) Field(name string, spec InputSpec) *InputBuilder {
 	b.fields[name] = spec
 	return b
 }
+func (b *InputBuilder) Matrix(cfg MatrixConfig) *InputBuilder {
+	cp := cfg
+	b.matrix = &cp
+	return b
+}
 
 func (b *InputBuilder) actionKey() string           { return b.key }
 func (b *InputBuilder) actionDeps() []DependencyRef { return b.dependsOn }
@@ -223,6 +247,9 @@ func (b *InputBuilder) toMap() map[string]any {
 	}
 	if len(b.fields) > 0 {
 		m["fields"] = b.fields
+	}
+	if b.matrix != nil {
+		m["matrix"] = b.matrix
 	}
 	return m
 }
@@ -243,6 +270,7 @@ type TriggerBuilder struct {
 	async    *bool
 	run      *TriggerRunConfig
 	softFail SoftFail
+	matrix   *MatrixConfig
 }
 
 // Trigger starts a downstream flow trigger action.
@@ -289,6 +317,11 @@ func (b *TriggerBuilder) SoftFailExitCodes(codes ...ExitStatus) *TriggerBuilder 
 	b.softFail = SoftFailCodes(codes...)
 	return b
 }
+func (b *TriggerBuilder) Matrix(cfg MatrixConfig) *TriggerBuilder {
+	cp := cfg
+	b.matrix = &cp
+	return b
+}
 
 func (b *TriggerBuilder) actionKey() string           { return b.key }
 func (b *TriggerBuilder) actionDeps() []DependencyRef { return b.dependsOn }
@@ -304,6 +337,9 @@ func (b *TriggerBuilder) toMap() map[string]any {
 	}
 	if !b.softFail.IsZero() {
 		m["soft_fail"] = b.softFail
+	}
+	if b.matrix != nil {
+		m["matrix"] = b.matrix
 	}
 	return m
 }

@@ -13,6 +13,7 @@ import {
   applyTaskFields,
   serializeInputSpec,
   serializeKubernetes,
+  serializeMatrix,
   serializeRegistry,
   serializeSoftFail,
   serializeStorageRef,
@@ -208,6 +209,7 @@ export function serializeAction(action: Action): PlainObject {
       applyCommonFields(out, action);
       out["group"] = action.group;
       if (action.agents) out["agents"] = { ...action.agents };
+      if (action.matrix) out["matrix"] = serializeMatrix(action.matrix);
       out["actions"] = action.actions.map(serializeAction);
       break;
     case "wait":
@@ -219,6 +221,7 @@ export function serializeAction(action: Action): PlainObject {
       applyCommonFields(out, action);
       out["block"] = action.block;
       setIfDefined(out, "prompt", action.prompt);
+      if (action.matrix) out["matrix"] = serializeMatrix(action.matrix);
       break;
     case "input":
       applyCommonFields(out, action);
@@ -231,6 +234,7 @@ export function serializeAction(action: Action): PlainObject {
         }
         out["fields"] = fields;
       }
+      if (action.matrix) out["matrix"] = serializeMatrix(action.matrix);
       break;
     case "trigger":
       applyCommonFields(out, action);
@@ -238,6 +242,7 @@ export function serializeAction(action: Action): PlainObject {
       setIfDefined(out, "async", action.async);
       if (action.run) out["run"] = serializeTriggerRun(action.run);
       if (action.softFail !== undefined) out["soft_fail"] = serializeSoftFail(action.softFail);
+      if (action.matrix) out["matrix"] = serializeMatrix(action.matrix);
       break;
   }
   return out;

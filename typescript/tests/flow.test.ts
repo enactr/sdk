@@ -587,4 +587,28 @@ describe("Offline structural DAG validation", () => {
     ]);
     expect(validateActionsSchema(parseYaml(dynamicYaml))).toBe(true);
   });
+
+  it("serializes and validates matrix on group, block, input, and trigger actions", () => {
+    const matrix = { setup: { chart: ["agent-chart", "cache-chart"] } };
+    const actions = [
+      groupAction({
+        key: "release",
+        group: "Release {{ matrix.chart }}",
+        matrix,
+        actions: [commandAction({ key: "push", command: "echo {{ matrix.chart }}" })],
+      }),
+      blockAction({ key: "approve", block: "Approve {{ matrix.chart }}", matrix }),
+      inputAction({ key: "params", input: "Params {{ matrix.chart }}", matrix }),
+      triggerAction({ key: "fanout", trigger: "deploy-{{ matrix.chart }}.yaml", matrix }),
+    ];
+    const flow = new Flow({ name: "Matrix Control Flow", actions });
+    const parsed = parseYaml(flow.toYaml()) as Record<string, unknown>;
+    expect(validateFlowSchema(parsed)).toBe(true);
+    const acts = parsed["actions"] as Array<Record<string, unknown>>;
+    for (const act of acts) {
+      expect(act["matrix"]).toEqual({ setup: { chart: ["agent-chart", "cache-chart"] } });
+    }
+    const dyn = parseYaml(actionsToYaml(actions));
+    expect(validateActionsSchema(dyn)).toBe(true);
+  });
 });
