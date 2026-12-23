@@ -6,15 +6,15 @@ use std::time::Duration;
 
 use enactr_sdk::Error;
 use enactr_sdk::flow::{
-    Action, AiAction, AiContextValue, AiMode, AiSpec, Approve, AutoRetry, BlockAction, BuildAction,
-    BuildCacheMode, BuildSpec, CheckoutConfig, CommandAction, CommitVerification, DependencyRef,
-    DeployMode, ExitStatusMatch, Flow, GroupAction, HelmAction, HelmSpec, HttpStorageBackend,
-    IacEngine, InputAction, InputSpec, KustomizeAction, KustomizeImage, KustomizeSpec,
-    LocalStorageBackend, MatrixConfig, MetadataImport, NotifyRule, PagerDutyRuleOptions,
-    ProvenanceMode, PushTrigger, RegistryAuth, ResourceSpec, RetryConfig, S3StorageBackend,
-    ScheduleTrigger, SlackRuleOptions, SoftFail, SoftFailEntry, StorageConfig, StorageScope,
-    Submodules, TerraformAction, TerraformSpec, TriggerAction, TriggerRunConfig, Triggers,
-    WaitAction, actions_to_yaml, validate_actions,
+    Action, AiAction, AiContextValue, AiMode, AiOutput, AiSpec, Approve, AutoRetry, BlockAction,
+    BuildAction, BuildCacheMode, BuildSpec, CheckoutConfig, CommandAction, CommitVerification,
+    DependencyRef, DeployMode, ExitStatusMatch, Flow, GroupAction, HelmAction, HelmSpec,
+    HttpStorageBackend, IacEngine, InputAction, InputSpec, KustomizeAction, KustomizeImage,
+    KustomizeSpec, LocalStorageBackend, MatrixConfig, MetadataImport, NotifyRule,
+    PagerDutyRuleOptions, ProvenanceMode, PushTrigger, RegistryAuth, ResourceSpec, RetryConfig,
+    S3StorageBackend, ScheduleTrigger, SlackRuleOptions, SoftFail, SoftFailEntry, StorageConfig,
+    StorageScope, Submodules, TerraformAction, TerraformSpec, TriggerAction, TriggerRunConfig,
+    Triggers, WaitAction, actions_to_yaml, validate_actions,
 };
 use serde_json::Value;
 
@@ -476,6 +476,7 @@ fn all_11_actions_builder_yaml_json_and_write_yaml() {
                 "AI",
                 AiSpec::new("anthropic/claude-sonnet-4-6")
                     .mode(AiMode::Mutate)
+                    .output(AiOutput::Verdict)
                     .prompt("Check health")
                     .tool_timeout(Duration::from_secs(30))
                     .max_wait(Duration::from_secs(120)),

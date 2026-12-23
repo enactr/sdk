@@ -244,6 +244,7 @@ def ser_ai(spec: AiSpec) -> dict[str, Any]:
     put_if(out, "base_url", spec.base_url)
     put_if(out, "api_key", spec.api_key)
     put_if(out, "mode", spec.mode)
+    put_if(out, "output", spec.output)
     put_if(out, "prompt", spec.prompt)
     put_if(out, "prompt_file", spec.prompt_file)
     if spec.context:

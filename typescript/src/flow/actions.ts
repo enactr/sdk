@@ -173,6 +173,7 @@ export interface AiConfig {
   baseUrl?: string;
   apiKey?: string;
   mode?: "read" | "mutate";
+  output?: "text" | "verdict";
   prompt?: string;
   promptFile?: string;
   context?: Readonly<Record<string, AiContextValue>>;

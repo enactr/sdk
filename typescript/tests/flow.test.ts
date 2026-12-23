@@ -363,7 +363,7 @@ describe("Flow & Action authoring, YAML 1.1 traps, adversarial scripts, and merg
         aiAction({
           key: "ai-check",
           dependsOn: [{ action: "kust", allowFailure: false }],
-          ai: { model: "anthropic/claude-sonnet-4-6", mode: "read", toolTimeout: "30s", maxWait: "2m" },
+          ai: { model: "anthropic/claude-sonnet-4-6", mode: "read", output: "verdict", toolTimeout: "30s", maxWait: "2m" },
         }),
         groupAction({
           key: "grp",

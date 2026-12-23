@@ -586,6 +586,7 @@ def test_complete_flow_with_all_11_actions_matches_json_schema(tmp_path: Path) -
                 model="anthropic/claude-sonnet-4-6",
                 api_key="enactr://ANTHROPIC_API_KEY",
                 mode="read",
+                output="verdict",
                 namespaces=["prod"],
                 tool_timeout="45s",
                 max_wait="2m",

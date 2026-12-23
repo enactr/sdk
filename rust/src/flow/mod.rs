@@ -28,7 +28,7 @@ use serde::Serialize;
 use crate::error::Error;
 
 pub use actions::{Action, CommandAction, GroupAction};
-pub use ai::{AiAction, AiContextValue, AiMode, AiSpec};
+pub use ai::{AiAction, AiContextValue, AiMode, AiOutput, AiSpec};
 pub use build::{
     BuildAction, BuildCacheMode, BuildSpec, BuildkitTls, ProvenanceMode, RemoteBuildkit,
 };
