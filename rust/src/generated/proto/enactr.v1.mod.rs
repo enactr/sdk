@@ -58,6 +58,7 @@ pub mod __buffa {
         reg.register_json_any(super::__RUN_JSON_ANY);
         reg.register_json_any(super::__ACTION_JSON_ANY);
         reg.register_json_any(super::__ACTION_GRAPH_ENTRY_JSON_ANY);
+        reg.register_json_any(super::__ACTION_GRAPH_EDGE_JSON_ANY);
         reg.register_json_any(super::__ACTION_GRAPH_JSON_ANY);
         reg.register_json_any(super::__ANNOTATION_JSON_ANY);
         reg.register_json_any(super::__CREATE_RUN_REQUEST_JSON_ANY);
@@ -208,6 +209,10 @@ pub use self::__buffa::view::ActionOwnedView;
 pub use self::__buffa::view::ActionGraphEntryView;
 #[doc(inline)]
 pub use self::__buffa::view::ActionGraphEntryOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ActionGraphEdgeView;
+#[doc(inline)]
+pub use self::__buffa::view::ActionGraphEdgeOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::ActionGraphView;
 #[doc(inline)]

@@ -244,11 +244,23 @@ class ActionGraphEntry(_message.Message):
     label: str
     def __init__(self, kind: _Optional[_Union[ActionGraphEntryKind, str]] = ..., level: _Optional[int] = ..., action: _Optional[_Union[Action, _Mapping]] = ..., fanout_kind: _Optional[_Union[ActionGraphFanoutKind, str]] = ..., aggregate_state: _Optional[str] = ..., aggregate_started_at: _Optional[_Union[_timestamp_pb2.Timestamp, _Mapping]] = ..., aggregate_finished_at: _Optional[_Union[_timestamp_pb2.Timestamp, _Mapping]] = ..., count: _Optional[int] = ..., label: _Optional[str] = ...) -> None: ...
 
+class ActionGraphEdge(_message.Message):
+    __slots__ = ("from_action_id", "to_action_id", "allow_failure")
+    FROM_ACTION_ID_FIELD_NUMBER: _ClassVar[int]
+    TO_ACTION_ID_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_FAILURE_FIELD_NUMBER: _ClassVar[int]
+    from_action_id: str
+    to_action_id: str
+    allow_failure: bool
+    def __init__(self, from_action_id: _Optional[str] = ..., to_action_id: _Optional[str] = ..., allow_failure: bool = ...) -> None: ...
+
 class ActionGraph(_message.Message):
-    __slots__ = ("entries",)
+    __slots__ = ("entries", "edges")
     ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    EDGES_FIELD_NUMBER: _ClassVar[int]
     entries: _containers.RepeatedCompositeFieldContainer[ActionGraphEntry]
-    def __init__(self, entries: _Optional[_Iterable[_Union[ActionGraphEntry, _Mapping]]] = ...) -> None: ...
+    edges: _containers.RepeatedCompositeFieldContainer[ActionGraphEdge]
+    def __init__(self, entries: _Optional[_Iterable[_Union[ActionGraphEntry, _Mapping]]] = ..., edges: _Optional[_Iterable[_Union[ActionGraphEdge, _Mapping]]] = ...) -> None: ...
 
 class Annotation(_message.Message):
     __slots__ = ("id", "run_id", "action_id", "style", "body", "created_at")

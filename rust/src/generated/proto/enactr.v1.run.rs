@@ -2721,6 +2721,181 @@ pub const __ACTION_GRAPH_ENTRY_JSON_ANY: ::buffa::type_registry::JsonAnyEntry = 
 #[derive(Clone, PartialEq, Default)]
 #[derive(::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
+pub struct ActionGraphEdge {
+    /// Field 1: `from_action_id`
+    #[serde(
+        rename = "fromActionId",
+        alias = "from_action_id",
+        with = "::buffa::json_helpers::proto_string",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_empty_str"
+    )]
+    pub from_action_id: ::buffa::alloc::string::String,
+    /// Field 2: `to_action_id`
+    #[serde(
+        rename = "toActionId",
+        alias = "to_action_id",
+        with = "::buffa::json_helpers::proto_string",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_empty_str"
+    )]
+    pub to_action_id: ::buffa::alloc::string::String,
+    /// Field 3: `allow_failure`
+    #[serde(
+        rename = "allowFailure",
+        alias = "allow_failure",
+        with = "::buffa::json_helpers::proto_bool",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_false"
+    )]
+    pub allow_failure: bool,
+    #[serde(skip)]
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ActionGraphEdge {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ActionGraphEdge")
+            .field("from_action_id", &self.from_action_id)
+            .field("to_action_id", &self.to_action_id)
+            .field("allow_failure", &self.allow_failure)
+            .finish()
+    }
+}
+impl ActionGraphEdge {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/enactr.v1.ActionGraphEdge";
+}
+::buffa::impl_default_instance!(ActionGraphEdge);
+impl ::buffa::MessageName for ActionGraphEdge {
+    const PACKAGE: &'static str = "enactr.v1";
+    const NAME: &'static str = "ActionGraphEdge";
+    const FULL_NAME: &'static str = "enactr.v1.ActionGraphEdge";
+    const TYPE_URL: &'static str = "type.googleapis.com/enactr.v1.ActionGraphEdge";
+}
+impl ::buffa::Message for ActionGraphEdge {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.from_action_id.is_empty() {
+            size
+                += 1u64
+                    + ::buffa::types::string_encoded_len(&self.from_action_id) as u64;
+        }
+        if !self.to_action_id.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.to_action_id) as u64;
+        }
+        if self.allow_failure {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.from_action_id.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.from_action_id, buf);
+        }
+        if !self.to_action_id.is_empty() {
+            ::buffa::types::put_string_field(2u32, &self.to_action_id, buf);
+        }
+        if self.allow_failure {
+            ::buffa::types::put_bool_field(3u32, self.allow_failure, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.from_action_id, buf)?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.to_action_id, buf)?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.allow_failure = ::buffa::types::decode_bool(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.from_action_id.clear();
+        self.to_action_id.clear();
+        self.allow_failure = false;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ActionGraphEdge {
+    const PROTO_FQN: &'static str = "enactr.v1.ActionGraphEdge";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+impl ::buffa::json_helpers::ProtoElemJson for ActionGraphEdge {
+    fn serialize_proto_json<S: ::serde::Serializer>(
+        v: &Self,
+        s: S,
+    ) -> ::core::result::Result<S::Ok, S::Error> {
+        ::serde::Serialize::serialize(v, s)
+    }
+    fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
+        d: D,
+    ) -> ::core::result::Result<Self, D::Error> {
+        <Self as ::serde::Deserialize>::deserialize(d)
+    }
+}
+#[doc(hidden)]
+pub const __ACTION_GRAPH_EDGE_JSON_ANY: ::buffa::type_registry::JsonAnyEntry = ::buffa::type_registry::JsonAnyEntry {
+    type_url: "type.googleapis.com/enactr.v1.ActionGraphEdge",
+    to_json: ::buffa::type_registry::any_to_json::<ActionGraphEdge>,
+    from_json: ::buffa::type_registry::any_from_json::<ActionGraphEdge>,
+    is_wkt: false,
+};
+#[derive(Clone, PartialEq, Default)]
+#[derive(::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
 pub struct ActionGraph {
     /// Field 1: `entries`
     #[serde(
@@ -2731,13 +2906,27 @@ pub struct ActionGraph {
     pub entries: ::buffa::alloc::vec::Vec<
         crate::generated::proto::enactr::v1::ActionGraphEntry,
     >,
+    /// Resolved directed execution dependencies between active actions in this run.
+    ///
+    /// Field 2: `edges`
+    #[serde(
+        rename = "edges",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_empty_vec",
+        deserialize_with = "::buffa::json_helpers::null_as_default"
+    )]
+    pub edges: ::buffa::alloc::vec::Vec<
+        crate::generated::proto::enactr::v1::ActionGraphEdge,
+    >,
     #[serde(skip)]
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
 impl ::core::fmt::Debug for ActionGraph {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
-        f.debug_struct("ActionGraph").field("entries", &self.entries).finish()
+        f.debug_struct("ActionGraph")
+            .field("entries", &self.entries)
+            .field("edges", &self.edges)
+            .finish()
     }
 }
 impl ActionGraph {
@@ -2775,6 +2964,14 @@ impl ::buffa::Message for ActionGraph {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        for v in &self.edges {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2788,6 +2985,14 @@ impl ::buffa::Message for ActionGraph {
         for v in &self.entries {
             ::buffa::types::put_len_delimited_header(
                 1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.edges {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
@@ -2818,6 +3023,18 @@ impl ::buffa::Message for ActionGraph {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.entries.push(elem);
             }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.edges.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2827,6 +3044,7 @@ impl ::buffa::Message for ActionGraph {
     }
     fn clear(&mut self) {
         self.entries.clear();
+        self.edges.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -115,8 +115,16 @@ message ActionGraphEntry {
   string label = 9;
 }
 
+message ActionGraphEdge {
+  string from_action_id = 1;
+  string to_action_id = 2;
+  bool allow_failure = 3;
+}
+
 message ActionGraph {
   repeated ActionGraphEntry entries = 1;
+  // Resolved directed execution dependencies between active actions in this run.
+  repeated ActionGraphEdge edges = 2;
 }
 
 message Annotation {
