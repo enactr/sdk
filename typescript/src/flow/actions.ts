@@ -4,6 +4,7 @@ import type {
   DeployMode,
   InputSpec,
   KubernetesAuth,
+  MatrixConfig,
   RegistryAuth,
   SoftFail,
   StorageRef,
@@ -200,6 +201,7 @@ export interface GroupActionConfig extends CommonActionFields {
   group: string;
   actions: readonly Action[];
   agents?: Readonly<Record<string, string>>;
+  matrix?: MatrixConfig;
 }
 
 export interface GroupAction extends GroupActionConfig {
@@ -218,6 +220,7 @@ export interface WaitAction extends WaitActionConfig {
 export interface BlockActionConfig extends CommonActionFields {
   block: string;
   prompt?: string;
+  matrix?: MatrixConfig;
 }
 
 export interface BlockAction extends BlockActionConfig {
@@ -228,6 +231,7 @@ export interface InputActionConfig extends CommonActionFields {
   input: string;
   prompt?: string;
   fields?: Readonly<Record<string, InputSpec>>;
+  matrix?: MatrixConfig;
 }
 
 export interface InputAction extends InputActionConfig {
@@ -247,6 +251,7 @@ export interface TriggerActionConfig extends CommonActionFields {
   async?: boolean;
   run?: TriggerRunConfig;
   softFail?: SoftFail;
+  matrix?: MatrixConfig;
 }
 
 export interface TriggerAction extends TriggerActionConfig {

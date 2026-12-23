@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use super::common::SoftFail;
+use super::common::{MatrixConfig, SoftFail};
 use super::fields::{CommonFields, impl_common_builders};
 use super::inputs::InputSpec;
 
@@ -41,6 +41,8 @@ pub struct BlockAction {
     pub block: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<MatrixConfig>,
 }
 
 impl BlockAction {
@@ -49,11 +51,17 @@ impl BlockAction {
             common: CommonFields::default(),
             block: label.into(),
             prompt: None,
+            matrix: None,
         }
     }
 
     pub fn prompt(mut self, prompt: impl Into<String>) -> Self {
         self.prompt = Some(prompt.into());
+        self
+    }
+
+    pub fn matrix(mut self, matrix: MatrixConfig) -> Self {
+        self.matrix = Some(matrix);
         self
     }
 }
@@ -70,6 +78,8 @@ pub struct InputAction {
     pub prompt: Option<String>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub fields: BTreeMap<String, InputSpec>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<MatrixConfig>,
 }
 
 impl InputAction {
@@ -79,6 +89,7 @@ impl InputAction {
             input: label.into(),
             prompt: None,
             fields: BTreeMap::new(),
+            matrix: None,
         }
     }
 
@@ -89,6 +100,11 @@ impl InputAction {
 
     pub fn field(mut self, name: impl Into<String>, spec: InputSpec) -> Self {
         self.fields.insert(name.into(), spec);
+        self
+    }
+
+    pub fn matrix(mut self, matrix: MatrixConfig) -> Self {
+        self.matrix = Some(matrix);
         self
     }
 }
@@ -149,6 +165,8 @@ pub struct TriggerAction {
     pub run: Option<TriggerRunConfig>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub soft_fail: Option<SoftFail>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<MatrixConfig>,
 }
 
 impl TriggerAction {
@@ -159,6 +177,7 @@ impl TriggerAction {
             r#async: None,
             run: None,
             soft_fail: None,
+            matrix: None,
         }
     }
 
@@ -174,6 +193,11 @@ impl TriggerAction {
 
     pub fn soft_fail(mut self, soft_fail: impl Into<SoftFail>) -> Self {
         self.soft_fail = Some(soft_fail.into());
+        self
+    }
+
+    pub fn matrix(mut self, matrix: MatrixConfig) -> Self {
+        self.matrix = Some(matrix);
         self
     }
 }

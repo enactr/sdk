@@ -795,3 +795,29 @@ func TestPermissionsSerialization(t *testing.T) {
 		t.Fatalf("write-all permissions = %#v", acts[2].(map[string]any)["permissions"])
 	}
 }
+
+func TestMatrixOnGroupAndControlActions(t *testing.T) {
+	m := MatrixConfig{Setup: map[string][]any{"chart": {"agent-chart", "cache-chart"}}}
+	f := New("Matrix Flow").Add(
+		Group("Release {{ matrix.chart }}",
+			Command("Push").Key("push").Run("echo push {{ matrix.chart }}"),
+		).Key("release").Matrix(m),
+		Block("Approve {{ matrix.chart }}").Key("approve").Matrix(m),
+		Input("Params {{ matrix.chart }}").Key("params").Matrix(m),
+		Trigger("deploy-{{ matrix.chart }}.yaml").Key("fanout").Matrix(m),
+	)
+	raw, err := f.ToYAML()
+	if err != nil {
+		t.Fatalf("ToYAML failed: %v", err)
+	}
+	var doc map[string]any
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("unmarshal YAML: %v", err)
+	}
+	for i, rawAct := range doc["actions"].([]any) {
+		act := rawAct.(map[string]any)
+		if _, ok := act["matrix"]; !ok {
+			t.Fatalf("action[%d] missing matrix: %#v", i, act)
+		}
+	}
+}
