@@ -29,6 +29,9 @@ resources:
   default:
     cpu: "2"
     memory: 2Gi
+  proto:
+    cpu: "2"
+    memory: 3Gi
   rust:
     cpu: "4"
     memory: 8Gi
@@ -40,6 +43,7 @@ actions:
       - key: proto-lint
         label: Proto lint
         uses: golang:1.26-bookworm
+        resources: proto
         timeout: 10m
         env:
           GOMODCACHE: "{{ cache.workspace }}/go-mod"
