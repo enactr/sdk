@@ -48,9 +48,11 @@ actions:
         env:
           GOMODCACHE: "{{ cache.workspace }}/go-mod"
           GOCACHE: "{{ cache.repo }}/go-build"
+          GOBIN: "{{ cache.workspace }}/bin/buf-v1.66.1"
         command:
-          - go run github.com/bufbuild/buf/cmd/buf@v1.66.1 build protos
-          - go run github.com/bufbuild/buf/cmd/buf@v1.66.1 lint protos
+          - '[ -x "$GOBIN/buf" ] || go install github.com/bufbuild/buf/cmd/buf@v1.66.1'
+          - '"$GOBIN/buf" build protos'
+          - '"$GOBIN/buf" lint protos'
           - |
             if grep -rnE '^import "enactr/(runtime|internal)/' protos/enactr/v1; then
               echo "enactr.v1 protos must not import runtime or internal protos"
