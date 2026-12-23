@@ -847,16 +847,78 @@ func (x *ActionGraphEntry) GetLabel() string {
 	return ""
 }
 
-type ActionGraph struct {
+type ActionGraphEdge struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*ActionGraphEntry    `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	FromActionId  string                 `protobuf:"bytes,1,opt,name=from_action_id,json=fromActionId,proto3" json:"from_action_id,omitempty"`
+	ToActionId    string                 `protobuf:"bytes,2,opt,name=to_action_id,json=toActionId,proto3" json:"to_action_id,omitempty"`
+	AllowFailure  bool                   `protobuf:"varint,3,opt,name=allow_failure,json=allowFailure,proto3" json:"allow_failure,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActionGraphEdge) Reset() {
+	*x = ActionGraphEdge{}
+	mi := &file_enactr_v1_run_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActionGraphEdge) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActionGraphEdge) ProtoMessage() {}
+
+func (x *ActionGraphEdge) ProtoReflect() protoreflect.Message {
+	mi := &file_enactr_v1_run_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActionGraphEdge.ProtoReflect.Descriptor instead.
+func (*ActionGraphEdge) Descriptor() ([]byte, []int) {
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ActionGraphEdge) GetFromActionId() string {
+	if x != nil {
+		return x.FromActionId
+	}
+	return ""
+}
+
+func (x *ActionGraphEdge) GetToActionId() string {
+	if x != nil {
+		return x.ToActionId
+	}
+	return ""
+}
+
+func (x *ActionGraphEdge) GetAllowFailure() bool {
+	if x != nil {
+		return x.AllowFailure
+	}
+	return false
+}
+
+type ActionGraph struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Entries []*ActionGraphEntry    `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	// Resolved directed execution dependencies between active actions in this run.
+	Edges         []*ActionGraphEdge `protobuf:"bytes,2,rep,name=edges,proto3" json:"edges,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ActionGraph) Reset() {
 	*x = ActionGraph{}
-	mi := &file_enactr_v1_run_proto_msgTypes[3]
+	mi := &file_enactr_v1_run_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -868,7 +930,7 @@ func (x *ActionGraph) String() string {
 func (*ActionGraph) ProtoMessage() {}
 
 func (x *ActionGraph) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[3]
+	mi := &file_enactr_v1_run_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -881,12 +943,19 @@ func (x *ActionGraph) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionGraph.ProtoReflect.Descriptor instead.
 func (*ActionGraph) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{3}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ActionGraph) GetEntries() []*ActionGraphEntry {
 	if x != nil {
 		return x.Entries
+	}
+	return nil
+}
+
+func (x *ActionGraph) GetEdges() []*ActionGraphEdge {
+	if x != nil {
+		return x.Edges
 	}
 	return nil
 }
@@ -905,7 +974,7 @@ type Annotation struct {
 
 func (x *Annotation) Reset() {
 	*x = Annotation{}
-	mi := &file_enactr_v1_run_proto_msgTypes[4]
+	mi := &file_enactr_v1_run_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -917,7 +986,7 @@ func (x *Annotation) String() string {
 func (*Annotation) ProtoMessage() {}
 
 func (x *Annotation) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[4]
+	mi := &file_enactr_v1_run_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -930,7 +999,7 @@ func (x *Annotation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Annotation.ProtoReflect.Descriptor instead.
 func (*Annotation) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{4}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Annotation) GetId() string {
@@ -1001,7 +1070,7 @@ type CreateRunRequest struct {
 
 func (x *CreateRunRequest) Reset() {
 	*x = CreateRunRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[5]
+	mi := &file_enactr_v1_run_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1013,7 +1082,7 @@ func (x *CreateRunRequest) String() string {
 func (*CreateRunRequest) ProtoMessage() {}
 
 func (x *CreateRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[5]
+	mi := &file_enactr_v1_run_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1026,7 +1095,7 @@ func (x *CreateRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunRequest.ProtoReflect.Descriptor instead.
 func (*CreateRunRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{5}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateRunRequest) GetFlowRef() string {
@@ -1073,7 +1142,7 @@ type CreateRunResponse struct {
 
 func (x *CreateRunResponse) Reset() {
 	*x = CreateRunResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[6]
+	mi := &file_enactr_v1_run_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1085,7 +1154,7 @@ func (x *CreateRunResponse) String() string {
 func (*CreateRunResponse) ProtoMessage() {}
 
 func (x *CreateRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[6]
+	mi := &file_enactr_v1_run_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1098,7 +1167,7 @@ func (x *CreateRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunResponse.ProtoReflect.Descriptor instead.
 func (*CreateRunResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{6}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateRunResponse) GetRun() *Run {
@@ -1122,7 +1191,7 @@ type GetDispatchInputsRequest struct {
 
 func (x *GetDispatchInputsRequest) Reset() {
 	*x = GetDispatchInputsRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[7]
+	mi := &file_enactr_v1_run_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1134,7 +1203,7 @@ func (x *GetDispatchInputsRequest) String() string {
 func (*GetDispatchInputsRequest) ProtoMessage() {}
 
 func (x *GetDispatchInputsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[7]
+	mi := &file_enactr_v1_run_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1147,7 +1216,7 @@ func (x *GetDispatchInputsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDispatchInputsRequest.ProtoReflect.Descriptor instead.
 func (*GetDispatchInputsRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{7}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetDispatchInputsRequest) GetFlowRef() string {
@@ -1186,7 +1255,7 @@ type DispatchInput struct {
 
 func (x *DispatchInput) Reset() {
 	*x = DispatchInput{}
-	mi := &file_enactr_v1_run_proto_msgTypes[8]
+	mi := &file_enactr_v1_run_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1198,7 +1267,7 @@ func (x *DispatchInput) String() string {
 func (*DispatchInput) ProtoMessage() {}
 
 func (x *DispatchInput) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[8]
+	mi := &file_enactr_v1_run_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1211,7 +1280,7 @@ func (x *DispatchInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DispatchInput.ProtoReflect.Descriptor instead.
 func (*DispatchInput) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{8}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DispatchInput) GetName() string {
@@ -1273,7 +1342,7 @@ type GetDispatchInputsResponse struct {
 
 func (x *GetDispatchInputsResponse) Reset() {
 	*x = GetDispatchInputsResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[9]
+	mi := &file_enactr_v1_run_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1285,7 +1354,7 @@ func (x *GetDispatchInputsResponse) String() string {
 func (*GetDispatchInputsResponse) ProtoMessage() {}
 
 func (x *GetDispatchInputsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[9]
+	mi := &file_enactr_v1_run_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1298,7 +1367,7 @@ func (x *GetDispatchInputsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDispatchInputsResponse.ProtoReflect.Descriptor instead.
 func (*GetDispatchInputsResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{9}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetDispatchInputsResponse) GetRef() string {
@@ -1339,7 +1408,7 @@ type GetRunRequest struct {
 
 func (x *GetRunRequest) Reset() {
 	*x = GetRunRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[10]
+	mi := &file_enactr_v1_run_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +1420,7 @@ func (x *GetRunRequest) String() string {
 func (*GetRunRequest) ProtoMessage() {}
 
 func (x *GetRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[10]
+	mi := &file_enactr_v1_run_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1433,7 @@ func (x *GetRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunRequest.ProtoReflect.Descriptor instead.
 func (*GetRunRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{10}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetRunRequest) GetFlowRef() string {
@@ -1399,7 +1468,7 @@ type GetRunResponse struct {
 
 func (x *GetRunResponse) Reset() {
 	*x = GetRunResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[11]
+	mi := &file_enactr_v1_run_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1411,7 +1480,7 @@ func (x *GetRunResponse) String() string {
 func (*GetRunResponse) ProtoMessage() {}
 
 func (x *GetRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[11]
+	mi := &file_enactr_v1_run_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1424,7 +1493,7 @@ func (x *GetRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunResponse.ProtoReflect.Descriptor instead.
 func (*GetRunResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{11}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetRunResponse) GetRun() *Run {
@@ -1488,7 +1557,7 @@ type ListRunsRequest struct {
 
 func (x *ListRunsRequest) Reset() {
 	*x = ListRunsRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[12]
+	mi := &file_enactr_v1_run_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1500,7 +1569,7 @@ func (x *ListRunsRequest) String() string {
 func (*ListRunsRequest) ProtoMessage() {}
 
 func (x *ListRunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[12]
+	mi := &file_enactr_v1_run_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1513,7 +1582,7 @@ func (x *ListRunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRunsRequest.ProtoReflect.Descriptor instead.
 func (*ListRunsRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{12}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListRunsRequest) GetFlowRef() string {
@@ -1554,7 +1623,7 @@ type ListRunsResponse struct {
 
 func (x *ListRunsResponse) Reset() {
 	*x = ListRunsResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[13]
+	mi := &file_enactr_v1_run_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1566,7 +1635,7 @@ func (x *ListRunsResponse) String() string {
 func (*ListRunsResponse) ProtoMessage() {}
 
 func (x *ListRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[13]
+	mi := &file_enactr_v1_run_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1579,7 +1648,7 @@ func (x *ListRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListRunsResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{13}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListRunsResponse) GetRuns() []*Run {
@@ -1606,7 +1675,7 @@ type CancelRunRequest struct {
 
 func (x *CancelRunRequest) Reset() {
 	*x = CancelRunRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[14]
+	mi := &file_enactr_v1_run_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1618,7 +1687,7 @@ func (x *CancelRunRequest) String() string {
 func (*CancelRunRequest) ProtoMessage() {}
 
 func (x *CancelRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[14]
+	mi := &file_enactr_v1_run_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1631,7 +1700,7 @@ func (x *CancelRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelRunRequest.ProtoReflect.Descriptor instead.
 func (*CancelRunRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{14}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CancelRunRequest) GetFlowRef() string {
@@ -1657,7 +1726,7 @@ type CancelRunResponse struct {
 
 func (x *CancelRunResponse) Reset() {
 	*x = CancelRunResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[15]
+	mi := &file_enactr_v1_run_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1669,7 +1738,7 @@ func (x *CancelRunResponse) String() string {
 func (*CancelRunResponse) ProtoMessage() {}
 
 func (x *CancelRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[15]
+	mi := &file_enactr_v1_run_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1682,7 +1751,7 @@ func (x *CancelRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelRunResponse.ProtoReflect.Descriptor instead.
 func (*CancelRunResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{15}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CancelRunResponse) GetRun() *Run {
@@ -1705,7 +1774,7 @@ type RetryRunRequest struct {
 
 func (x *RetryRunRequest) Reset() {
 	*x = RetryRunRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[16]
+	mi := &file_enactr_v1_run_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1717,7 +1786,7 @@ func (x *RetryRunRequest) String() string {
 func (*RetryRunRequest) ProtoMessage() {}
 
 func (x *RetryRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[16]
+	mi := &file_enactr_v1_run_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1730,7 +1799,7 @@ func (x *RetryRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryRunRequest.ProtoReflect.Descriptor instead.
 func (*RetryRunRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{16}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RetryRunRequest) GetFlowRef() string {
@@ -1763,7 +1832,7 @@ type RetryRunResponse struct {
 
 func (x *RetryRunResponse) Reset() {
 	*x = RetryRunResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[17]
+	mi := &file_enactr_v1_run_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1775,7 +1844,7 @@ func (x *RetryRunResponse) String() string {
 func (*RetryRunResponse) ProtoMessage() {}
 
 func (x *RetryRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[17]
+	mi := &file_enactr_v1_run_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1788,7 +1857,7 @@ func (x *RetryRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryRunResponse.ProtoReflect.Descriptor instead.
 func (*RetryRunResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{17}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RetryRunResponse) GetRun() *Run {
@@ -1810,7 +1879,7 @@ type ApproveRunRequest struct {
 
 func (x *ApproveRunRequest) Reset() {
 	*x = ApproveRunRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[18]
+	mi := &file_enactr_v1_run_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1822,7 +1891,7 @@ func (x *ApproveRunRequest) String() string {
 func (*ApproveRunRequest) ProtoMessage() {}
 
 func (x *ApproveRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[18]
+	mi := &file_enactr_v1_run_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1835,7 +1904,7 @@ func (x *ApproveRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveRunRequest.ProtoReflect.Descriptor instead.
 func (*ApproveRunRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{18}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ApproveRunRequest) GetRunRef() string {
@@ -1854,7 +1923,7 @@ type ApproveRunResponse struct {
 
 func (x *ApproveRunResponse) Reset() {
 	*x = ApproveRunResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[19]
+	mi := &file_enactr_v1_run_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1866,7 +1935,7 @@ func (x *ApproveRunResponse) String() string {
 func (*ApproveRunResponse) ProtoMessage() {}
 
 func (x *ApproveRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[19]
+	mi := &file_enactr_v1_run_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1879,7 +1948,7 @@ func (x *ApproveRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveRunResponse.ProtoReflect.Descriptor instead.
 func (*ApproveRunResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{19}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ApproveRunResponse) GetRun() *Run {
@@ -1899,7 +1968,7 @@ type UnblockActionRequest struct {
 
 func (x *UnblockActionRequest) Reset() {
 	*x = UnblockActionRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[20]
+	mi := &file_enactr_v1_run_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1911,7 +1980,7 @@ func (x *UnblockActionRequest) String() string {
 func (*UnblockActionRequest) ProtoMessage() {}
 
 func (x *UnblockActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[20]
+	mi := &file_enactr_v1_run_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1924,7 +1993,7 @@ func (x *UnblockActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnblockActionRequest.ProtoReflect.Descriptor instead.
 func (*UnblockActionRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{20}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UnblockActionRequest) GetActionId() string {
@@ -1950,7 +2019,7 @@ type UnblockActionResponse struct {
 
 func (x *UnblockActionResponse) Reset() {
 	*x = UnblockActionResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[21]
+	mi := &file_enactr_v1_run_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1962,7 +2031,7 @@ func (x *UnblockActionResponse) String() string {
 func (*UnblockActionResponse) ProtoMessage() {}
 
 func (x *UnblockActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[21]
+	mi := &file_enactr_v1_run_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1975,7 +2044,7 @@ func (x *UnblockActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnblockActionResponse.ProtoReflect.Descriptor instead.
 func (*UnblockActionResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{21}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UnblockActionResponse) GetAction() *Action {
@@ -1996,7 +2065,7 @@ type SetMetaDataRequest struct {
 
 func (x *SetMetaDataRequest) Reset() {
 	*x = SetMetaDataRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[22]
+	mi := &file_enactr_v1_run_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2008,7 +2077,7 @@ func (x *SetMetaDataRequest) String() string {
 func (*SetMetaDataRequest) ProtoMessage() {}
 
 func (x *SetMetaDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[22]
+	mi := &file_enactr_v1_run_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2021,7 +2090,7 @@ func (x *SetMetaDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMetaDataRequest.ProtoReflect.Descriptor instead.
 func (*SetMetaDataRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{22}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SetMetaDataRequest) GetRunId() string {
@@ -2053,7 +2122,7 @@ type SetMetaDataResponse struct {
 
 func (x *SetMetaDataResponse) Reset() {
 	*x = SetMetaDataResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[23]
+	mi := &file_enactr_v1_run_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2065,7 +2134,7 @@ func (x *SetMetaDataResponse) String() string {
 func (*SetMetaDataResponse) ProtoMessage() {}
 
 func (x *SetMetaDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[23]
+	mi := &file_enactr_v1_run_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2078,7 +2147,7 @@ func (x *SetMetaDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMetaDataResponse.ProtoReflect.Descriptor instead.
 func (*SetMetaDataResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{23}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{24}
 }
 
 type GetMetaDataRequest struct {
@@ -2091,7 +2160,7 @@ type GetMetaDataRequest struct {
 
 func (x *GetMetaDataRequest) Reset() {
 	*x = GetMetaDataRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[24]
+	mi := &file_enactr_v1_run_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2103,7 +2172,7 @@ func (x *GetMetaDataRequest) String() string {
 func (*GetMetaDataRequest) ProtoMessage() {}
 
 func (x *GetMetaDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[24]
+	mi := &file_enactr_v1_run_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2116,7 +2185,7 @@ func (x *GetMetaDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetaDataRequest.ProtoReflect.Descriptor instead.
 func (*GetMetaDataRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{24}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetMetaDataRequest) GetRunId() string {
@@ -2142,7 +2211,7 @@ type GetMetaDataResponse struct {
 
 func (x *GetMetaDataResponse) Reset() {
 	*x = GetMetaDataResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[25]
+	mi := &file_enactr_v1_run_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2154,7 +2223,7 @@ func (x *GetMetaDataResponse) String() string {
 func (*GetMetaDataResponse) ProtoMessage() {}
 
 func (x *GetMetaDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[25]
+	mi := &file_enactr_v1_run_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2167,7 +2236,7 @@ func (x *GetMetaDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetaDataResponse.ProtoReflect.Descriptor instead.
 func (*GetMetaDataResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{25}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetMetaDataResponse) GetValue() string {
@@ -2189,7 +2258,7 @@ type CreateAnnotationRequest struct {
 
 func (x *CreateAnnotationRequest) Reset() {
 	*x = CreateAnnotationRequest{}
-	mi := &file_enactr_v1_run_proto_msgTypes[26]
+	mi := &file_enactr_v1_run_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2201,7 +2270,7 @@ func (x *CreateAnnotationRequest) String() string {
 func (*CreateAnnotationRequest) ProtoMessage() {}
 
 func (x *CreateAnnotationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[26]
+	mi := &file_enactr_v1_run_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2214,7 +2283,7 @@ func (x *CreateAnnotationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAnnotationRequest.ProtoReflect.Descriptor instead.
 func (*CreateAnnotationRequest) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{26}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CreateAnnotationRequest) GetRunId() string {
@@ -2254,7 +2323,7 @@ type CreateAnnotationResponse struct {
 
 func (x *CreateAnnotationResponse) Reset() {
 	*x = CreateAnnotationResponse{}
-	mi := &file_enactr_v1_run_proto_msgTypes[27]
+	mi := &file_enactr_v1_run_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2266,7 +2335,7 @@ func (x *CreateAnnotationResponse) String() string {
 func (*CreateAnnotationResponse) ProtoMessage() {}
 
 func (x *CreateAnnotationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enactr_v1_run_proto_msgTypes[27]
+	mi := &file_enactr_v1_run_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2279,7 +2348,7 @@ func (x *CreateAnnotationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAnnotationResponse.ProtoReflect.Descriptor instead.
 func (*CreateAnnotationResponse) Descriptor() ([]byte, []int) {
-	return file_enactr_v1_run_proto_rawDescGZIP(), []int{27}
+	return file_enactr_v1_run_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateAnnotationResponse) GetAnnotation() *Annotation {
@@ -2413,9 +2482,15 @@ const file_enactr_v1_run_proto_rawDesc = "" +
 	"\x14aggregate_started_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x12aggregateStartedAt\x12N\n" +
 	"\x15aggregate_finished_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x13aggregateFinishedAt\x12\x14\n" +
 	"\x05count\x18\b \x01(\x05R\x05count\x12\x14\n" +
-	"\x05label\x18\t \x01(\tR\x05label\"D\n" +
+	"\x05label\x18\t \x01(\tR\x05label\"~\n" +
+	"\x0fActionGraphEdge\x12$\n" +
+	"\x0efrom_action_id\x18\x01 \x01(\tR\ffromActionId\x12 \n" +
+	"\fto_action_id\x18\x02 \x01(\tR\n" +
+	"toActionId\x12#\n" +
+	"\rallow_failure\x18\x03 \x01(\bR\fallowFailure\"v\n" +
 	"\vActionGraph\x125\n" +
-	"\aentries\x18\x01 \x03(\v2\x1b.enactr.v1.ActionGraphEntryR\aentries\"\xb5\x01\n" +
+	"\aentries\x18\x01 \x03(\v2\x1b.enactr.v1.ActionGraphEntryR\aentries\x120\n" +
+	"\x05edges\x18\x02 \x03(\v2\x1a.enactr.v1.ActionGraphEdgeR\x05edges\"\xb5\x01\n" +
 	"\n" +
 	"Annotation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
@@ -2568,122 +2643,124 @@ func file_enactr_v1_run_proto_rawDescGZIP() []byte {
 }
 
 var file_enactr_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_enactr_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_enactr_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_enactr_v1_run_proto_goTypes = []any{
 	(ActionGraphEntryKind)(0),         // 0: enactr.v1.ActionGraphEntryKind
 	(ActionGraphFanoutKind)(0),        // 1: enactr.v1.ActionGraphFanoutKind
 	(*Run)(nil),                       // 2: enactr.v1.Run
 	(*Action)(nil),                    // 3: enactr.v1.Action
 	(*ActionGraphEntry)(nil),          // 4: enactr.v1.ActionGraphEntry
-	(*ActionGraph)(nil),               // 5: enactr.v1.ActionGraph
-	(*Annotation)(nil),                // 6: enactr.v1.Annotation
-	(*CreateRunRequest)(nil),          // 7: enactr.v1.CreateRunRequest
-	(*CreateRunResponse)(nil),         // 8: enactr.v1.CreateRunResponse
-	(*GetDispatchInputsRequest)(nil),  // 9: enactr.v1.GetDispatchInputsRequest
-	(*DispatchInput)(nil),             // 10: enactr.v1.DispatchInput
-	(*GetDispatchInputsResponse)(nil), // 11: enactr.v1.GetDispatchInputsResponse
-	(*GetRunRequest)(nil),             // 12: enactr.v1.GetRunRequest
-	(*GetRunResponse)(nil),            // 13: enactr.v1.GetRunResponse
-	(*ListRunsRequest)(nil),           // 14: enactr.v1.ListRunsRequest
-	(*ListRunsResponse)(nil),          // 15: enactr.v1.ListRunsResponse
-	(*CancelRunRequest)(nil),          // 16: enactr.v1.CancelRunRequest
-	(*CancelRunResponse)(nil),         // 17: enactr.v1.CancelRunResponse
-	(*RetryRunRequest)(nil),           // 18: enactr.v1.RetryRunRequest
-	(*RetryRunResponse)(nil),          // 19: enactr.v1.RetryRunResponse
-	(*ApproveRunRequest)(nil),         // 20: enactr.v1.ApproveRunRequest
-	(*ApproveRunResponse)(nil),        // 21: enactr.v1.ApproveRunResponse
-	(*UnblockActionRequest)(nil),      // 22: enactr.v1.UnblockActionRequest
-	(*UnblockActionResponse)(nil),     // 23: enactr.v1.UnblockActionResponse
-	(*SetMetaDataRequest)(nil),        // 24: enactr.v1.SetMetaDataRequest
-	(*SetMetaDataResponse)(nil),       // 25: enactr.v1.SetMetaDataResponse
-	(*GetMetaDataRequest)(nil),        // 26: enactr.v1.GetMetaDataRequest
-	(*GetMetaDataResponse)(nil),       // 27: enactr.v1.GetMetaDataResponse
-	(*CreateAnnotationRequest)(nil),   // 28: enactr.v1.CreateAnnotationRequest
-	(*CreateAnnotationResponse)(nil),  // 29: enactr.v1.CreateAnnotationResponse
-	nil,                               // 30: enactr.v1.Run.InputsEntry
-	nil,                               // 31: enactr.v1.Run.EnvEntry
-	nil,                               // 32: enactr.v1.Run.MetaDataEntry
-	nil,                               // 33: enactr.v1.Action.AgentQueryEntry
-	nil,                               // 34: enactr.v1.Action.EnvEntry
-	nil,                               // 35: enactr.v1.Action.EnvironmentVariablesEntry
-	nil,                               // 36: enactr.v1.Action.MatrixValuesEntry
-	nil,                               // 37: enactr.v1.CreateRunRequest.EnvEntry
-	nil,                               // 38: enactr.v1.CreateRunRequest.MetaDataEntry
-	nil,                               // 39: enactr.v1.CreateRunRequest.InputsEntry
-	nil,                               // 40: enactr.v1.GetRunResponse.SupersededActionIdsEntry
-	nil,                               // 41: enactr.v1.UnblockActionRequest.FieldsEntry
-	(*timestamppb.Timestamp)(nil),     // 42: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),       // 43: google.protobuf.Duration
-	(*Resources)(nil),                 // 44: enactr.v1.Resources
+	(*ActionGraphEdge)(nil),           // 5: enactr.v1.ActionGraphEdge
+	(*ActionGraph)(nil),               // 6: enactr.v1.ActionGraph
+	(*Annotation)(nil),                // 7: enactr.v1.Annotation
+	(*CreateRunRequest)(nil),          // 8: enactr.v1.CreateRunRequest
+	(*CreateRunResponse)(nil),         // 9: enactr.v1.CreateRunResponse
+	(*GetDispatchInputsRequest)(nil),  // 10: enactr.v1.GetDispatchInputsRequest
+	(*DispatchInput)(nil),             // 11: enactr.v1.DispatchInput
+	(*GetDispatchInputsResponse)(nil), // 12: enactr.v1.GetDispatchInputsResponse
+	(*GetRunRequest)(nil),             // 13: enactr.v1.GetRunRequest
+	(*GetRunResponse)(nil),            // 14: enactr.v1.GetRunResponse
+	(*ListRunsRequest)(nil),           // 15: enactr.v1.ListRunsRequest
+	(*ListRunsResponse)(nil),          // 16: enactr.v1.ListRunsResponse
+	(*CancelRunRequest)(nil),          // 17: enactr.v1.CancelRunRequest
+	(*CancelRunResponse)(nil),         // 18: enactr.v1.CancelRunResponse
+	(*RetryRunRequest)(nil),           // 19: enactr.v1.RetryRunRequest
+	(*RetryRunResponse)(nil),          // 20: enactr.v1.RetryRunResponse
+	(*ApproveRunRequest)(nil),         // 21: enactr.v1.ApproveRunRequest
+	(*ApproveRunResponse)(nil),        // 22: enactr.v1.ApproveRunResponse
+	(*UnblockActionRequest)(nil),      // 23: enactr.v1.UnblockActionRequest
+	(*UnblockActionResponse)(nil),     // 24: enactr.v1.UnblockActionResponse
+	(*SetMetaDataRequest)(nil),        // 25: enactr.v1.SetMetaDataRequest
+	(*SetMetaDataResponse)(nil),       // 26: enactr.v1.SetMetaDataResponse
+	(*GetMetaDataRequest)(nil),        // 27: enactr.v1.GetMetaDataRequest
+	(*GetMetaDataResponse)(nil),       // 28: enactr.v1.GetMetaDataResponse
+	(*CreateAnnotationRequest)(nil),   // 29: enactr.v1.CreateAnnotationRequest
+	(*CreateAnnotationResponse)(nil),  // 30: enactr.v1.CreateAnnotationResponse
+	nil,                               // 31: enactr.v1.Run.InputsEntry
+	nil,                               // 32: enactr.v1.Run.EnvEntry
+	nil,                               // 33: enactr.v1.Run.MetaDataEntry
+	nil,                               // 34: enactr.v1.Action.AgentQueryEntry
+	nil,                               // 35: enactr.v1.Action.EnvEntry
+	nil,                               // 36: enactr.v1.Action.EnvironmentVariablesEntry
+	nil,                               // 37: enactr.v1.Action.MatrixValuesEntry
+	nil,                               // 38: enactr.v1.CreateRunRequest.EnvEntry
+	nil,                               // 39: enactr.v1.CreateRunRequest.MetaDataEntry
+	nil,                               // 40: enactr.v1.CreateRunRequest.InputsEntry
+	nil,                               // 41: enactr.v1.GetRunResponse.SupersededActionIdsEntry
+	nil,                               // 42: enactr.v1.UnblockActionRequest.FieldsEntry
+	(*timestamppb.Timestamp)(nil),     // 43: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),       // 44: google.protobuf.Duration
+	(*Resources)(nil),                 // 45: enactr.v1.Resources
 }
 var file_enactr_v1_run_proto_depIdxs = []int32{
-	30, // 0: enactr.v1.Run.inputs:type_name -> enactr.v1.Run.InputsEntry
-	42, // 1: enactr.v1.Run.triggered_at:type_name -> google.protobuf.Timestamp
-	31, // 2: enactr.v1.Run.env:type_name -> enactr.v1.Run.EnvEntry
-	32, // 3: enactr.v1.Run.meta_data:type_name -> enactr.v1.Run.MetaDataEntry
-	42, // 4: enactr.v1.Run.created_at:type_name -> google.protobuf.Timestamp
-	42, // 5: enactr.v1.Run.started_at:type_name -> google.protobuf.Timestamp
-	42, // 6: enactr.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
-	33, // 7: enactr.v1.Action.agent_query:type_name -> enactr.v1.Action.AgentQueryEntry
-	34, // 8: enactr.v1.Action.env:type_name -> enactr.v1.Action.EnvEntry
-	42, // 9: enactr.v1.Action.created_at:type_name -> google.protobuf.Timestamp
-	42, // 10: enactr.v1.Action.started_at:type_name -> google.protobuf.Timestamp
-	42, // 11: enactr.v1.Action.finished_at:type_name -> google.protobuf.Timestamp
-	43, // 12: enactr.v1.Action.timeout:type_name -> google.protobuf.Duration
-	35, // 13: enactr.v1.Action.environment_variables:type_name -> enactr.v1.Action.EnvironmentVariablesEntry
-	10, // 14: enactr.v1.Action.input_fields:type_name -> enactr.v1.DispatchInput
-	36, // 15: enactr.v1.Action.matrix_values:type_name -> enactr.v1.Action.MatrixValuesEntry
-	44, // 16: enactr.v1.Action.resources:type_name -> enactr.v1.Resources
+	31, // 0: enactr.v1.Run.inputs:type_name -> enactr.v1.Run.InputsEntry
+	43, // 1: enactr.v1.Run.triggered_at:type_name -> google.protobuf.Timestamp
+	32, // 2: enactr.v1.Run.env:type_name -> enactr.v1.Run.EnvEntry
+	33, // 3: enactr.v1.Run.meta_data:type_name -> enactr.v1.Run.MetaDataEntry
+	43, // 4: enactr.v1.Run.created_at:type_name -> google.protobuf.Timestamp
+	43, // 5: enactr.v1.Run.started_at:type_name -> google.protobuf.Timestamp
+	43, // 6: enactr.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
+	34, // 7: enactr.v1.Action.agent_query:type_name -> enactr.v1.Action.AgentQueryEntry
+	35, // 8: enactr.v1.Action.env:type_name -> enactr.v1.Action.EnvEntry
+	43, // 9: enactr.v1.Action.created_at:type_name -> google.protobuf.Timestamp
+	43, // 10: enactr.v1.Action.started_at:type_name -> google.protobuf.Timestamp
+	43, // 11: enactr.v1.Action.finished_at:type_name -> google.protobuf.Timestamp
+	44, // 12: enactr.v1.Action.timeout:type_name -> google.protobuf.Duration
+	36, // 13: enactr.v1.Action.environment_variables:type_name -> enactr.v1.Action.EnvironmentVariablesEntry
+	11, // 14: enactr.v1.Action.input_fields:type_name -> enactr.v1.DispatchInput
+	37, // 15: enactr.v1.Action.matrix_values:type_name -> enactr.v1.Action.MatrixValuesEntry
+	45, // 16: enactr.v1.Action.resources:type_name -> enactr.v1.Resources
 	0,  // 17: enactr.v1.ActionGraphEntry.kind:type_name -> enactr.v1.ActionGraphEntryKind
 	3,  // 18: enactr.v1.ActionGraphEntry.action:type_name -> enactr.v1.Action
 	1,  // 19: enactr.v1.ActionGraphEntry.fanout_kind:type_name -> enactr.v1.ActionGraphFanoutKind
-	42, // 20: enactr.v1.ActionGraphEntry.aggregate_started_at:type_name -> google.protobuf.Timestamp
-	42, // 21: enactr.v1.ActionGraphEntry.aggregate_finished_at:type_name -> google.protobuf.Timestamp
+	43, // 20: enactr.v1.ActionGraphEntry.aggregate_started_at:type_name -> google.protobuf.Timestamp
+	43, // 21: enactr.v1.ActionGraphEntry.aggregate_finished_at:type_name -> google.protobuf.Timestamp
 	4,  // 22: enactr.v1.ActionGraph.entries:type_name -> enactr.v1.ActionGraphEntry
-	42, // 23: enactr.v1.Annotation.created_at:type_name -> google.protobuf.Timestamp
-	37, // 24: enactr.v1.CreateRunRequest.env:type_name -> enactr.v1.CreateRunRequest.EnvEntry
-	38, // 25: enactr.v1.CreateRunRequest.meta_data:type_name -> enactr.v1.CreateRunRequest.MetaDataEntry
-	39, // 26: enactr.v1.CreateRunRequest.inputs:type_name -> enactr.v1.CreateRunRequest.InputsEntry
-	2,  // 27: enactr.v1.CreateRunResponse.run:type_name -> enactr.v1.Run
-	10, // 28: enactr.v1.GetDispatchInputsResponse.inputs:type_name -> enactr.v1.DispatchInput
-	2,  // 29: enactr.v1.GetRunResponse.run:type_name -> enactr.v1.Run
-	5,  // 30: enactr.v1.GetRunResponse.graph:type_name -> enactr.v1.ActionGraph
-	40, // 31: enactr.v1.GetRunResponse.superseded_action_ids:type_name -> enactr.v1.GetRunResponse.SupersededActionIdsEntry
-	6,  // 32: enactr.v1.GetRunResponse.annotations:type_name -> enactr.v1.Annotation
-	2,  // 33: enactr.v1.ListRunsResponse.runs:type_name -> enactr.v1.Run
-	2,  // 34: enactr.v1.CancelRunResponse.run:type_name -> enactr.v1.Run
-	2,  // 35: enactr.v1.RetryRunResponse.run:type_name -> enactr.v1.Run
-	2,  // 36: enactr.v1.ApproveRunResponse.run:type_name -> enactr.v1.Run
-	41, // 37: enactr.v1.UnblockActionRequest.fields:type_name -> enactr.v1.UnblockActionRequest.FieldsEntry
-	3,  // 38: enactr.v1.UnblockActionResponse.action:type_name -> enactr.v1.Action
-	6,  // 39: enactr.v1.CreateAnnotationResponse.annotation:type_name -> enactr.v1.Annotation
-	7,  // 40: enactr.v1.RunService.CreateRun:input_type -> enactr.v1.CreateRunRequest
-	12, // 41: enactr.v1.RunService.GetRun:input_type -> enactr.v1.GetRunRequest
-	14, // 42: enactr.v1.RunService.ListRuns:input_type -> enactr.v1.ListRunsRequest
-	16, // 43: enactr.v1.RunService.CancelRun:input_type -> enactr.v1.CancelRunRequest
-	18, // 44: enactr.v1.RunService.RetryRun:input_type -> enactr.v1.RetryRunRequest
-	22, // 45: enactr.v1.RunService.UnblockAction:input_type -> enactr.v1.UnblockActionRequest
-	24, // 46: enactr.v1.RunService.SetMetaData:input_type -> enactr.v1.SetMetaDataRequest
-	26, // 47: enactr.v1.RunService.GetMetaData:input_type -> enactr.v1.GetMetaDataRequest
-	28, // 48: enactr.v1.RunService.CreateAnnotation:input_type -> enactr.v1.CreateAnnotationRequest
-	20, // 49: enactr.v1.RunService.ApproveRun:input_type -> enactr.v1.ApproveRunRequest
-	9,  // 50: enactr.v1.RunService.GetDispatchInputs:input_type -> enactr.v1.GetDispatchInputsRequest
-	8,  // 51: enactr.v1.RunService.CreateRun:output_type -> enactr.v1.CreateRunResponse
-	13, // 52: enactr.v1.RunService.GetRun:output_type -> enactr.v1.GetRunResponse
-	15, // 53: enactr.v1.RunService.ListRuns:output_type -> enactr.v1.ListRunsResponse
-	17, // 54: enactr.v1.RunService.CancelRun:output_type -> enactr.v1.CancelRunResponse
-	19, // 55: enactr.v1.RunService.RetryRun:output_type -> enactr.v1.RetryRunResponse
-	23, // 56: enactr.v1.RunService.UnblockAction:output_type -> enactr.v1.UnblockActionResponse
-	25, // 57: enactr.v1.RunService.SetMetaData:output_type -> enactr.v1.SetMetaDataResponse
-	27, // 58: enactr.v1.RunService.GetMetaData:output_type -> enactr.v1.GetMetaDataResponse
-	29, // 59: enactr.v1.RunService.CreateAnnotation:output_type -> enactr.v1.CreateAnnotationResponse
-	21, // 60: enactr.v1.RunService.ApproveRun:output_type -> enactr.v1.ApproveRunResponse
-	11, // 61: enactr.v1.RunService.GetDispatchInputs:output_type -> enactr.v1.GetDispatchInputsResponse
-	51, // [51:62] is the sub-list for method output_type
-	40, // [40:51] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	5,  // 23: enactr.v1.ActionGraph.edges:type_name -> enactr.v1.ActionGraphEdge
+	43, // 24: enactr.v1.Annotation.created_at:type_name -> google.protobuf.Timestamp
+	38, // 25: enactr.v1.CreateRunRequest.env:type_name -> enactr.v1.CreateRunRequest.EnvEntry
+	39, // 26: enactr.v1.CreateRunRequest.meta_data:type_name -> enactr.v1.CreateRunRequest.MetaDataEntry
+	40, // 27: enactr.v1.CreateRunRequest.inputs:type_name -> enactr.v1.CreateRunRequest.InputsEntry
+	2,  // 28: enactr.v1.CreateRunResponse.run:type_name -> enactr.v1.Run
+	11, // 29: enactr.v1.GetDispatchInputsResponse.inputs:type_name -> enactr.v1.DispatchInput
+	2,  // 30: enactr.v1.GetRunResponse.run:type_name -> enactr.v1.Run
+	6,  // 31: enactr.v1.GetRunResponse.graph:type_name -> enactr.v1.ActionGraph
+	41, // 32: enactr.v1.GetRunResponse.superseded_action_ids:type_name -> enactr.v1.GetRunResponse.SupersededActionIdsEntry
+	7,  // 33: enactr.v1.GetRunResponse.annotations:type_name -> enactr.v1.Annotation
+	2,  // 34: enactr.v1.ListRunsResponse.runs:type_name -> enactr.v1.Run
+	2,  // 35: enactr.v1.CancelRunResponse.run:type_name -> enactr.v1.Run
+	2,  // 36: enactr.v1.RetryRunResponse.run:type_name -> enactr.v1.Run
+	2,  // 37: enactr.v1.ApproveRunResponse.run:type_name -> enactr.v1.Run
+	42, // 38: enactr.v1.UnblockActionRequest.fields:type_name -> enactr.v1.UnblockActionRequest.FieldsEntry
+	3,  // 39: enactr.v1.UnblockActionResponse.action:type_name -> enactr.v1.Action
+	7,  // 40: enactr.v1.CreateAnnotationResponse.annotation:type_name -> enactr.v1.Annotation
+	8,  // 41: enactr.v1.RunService.CreateRun:input_type -> enactr.v1.CreateRunRequest
+	13, // 42: enactr.v1.RunService.GetRun:input_type -> enactr.v1.GetRunRequest
+	15, // 43: enactr.v1.RunService.ListRuns:input_type -> enactr.v1.ListRunsRequest
+	17, // 44: enactr.v1.RunService.CancelRun:input_type -> enactr.v1.CancelRunRequest
+	19, // 45: enactr.v1.RunService.RetryRun:input_type -> enactr.v1.RetryRunRequest
+	23, // 46: enactr.v1.RunService.UnblockAction:input_type -> enactr.v1.UnblockActionRequest
+	25, // 47: enactr.v1.RunService.SetMetaData:input_type -> enactr.v1.SetMetaDataRequest
+	27, // 48: enactr.v1.RunService.GetMetaData:input_type -> enactr.v1.GetMetaDataRequest
+	29, // 49: enactr.v1.RunService.CreateAnnotation:input_type -> enactr.v1.CreateAnnotationRequest
+	21, // 50: enactr.v1.RunService.ApproveRun:input_type -> enactr.v1.ApproveRunRequest
+	10, // 51: enactr.v1.RunService.GetDispatchInputs:input_type -> enactr.v1.GetDispatchInputsRequest
+	9,  // 52: enactr.v1.RunService.CreateRun:output_type -> enactr.v1.CreateRunResponse
+	14, // 53: enactr.v1.RunService.GetRun:output_type -> enactr.v1.GetRunResponse
+	16, // 54: enactr.v1.RunService.ListRuns:output_type -> enactr.v1.ListRunsResponse
+	18, // 55: enactr.v1.RunService.CancelRun:output_type -> enactr.v1.CancelRunResponse
+	20, // 56: enactr.v1.RunService.RetryRun:output_type -> enactr.v1.RetryRunResponse
+	24, // 57: enactr.v1.RunService.UnblockAction:output_type -> enactr.v1.UnblockActionResponse
+	26, // 58: enactr.v1.RunService.SetMetaData:output_type -> enactr.v1.SetMetaDataResponse
+	28, // 59: enactr.v1.RunService.GetMetaData:output_type -> enactr.v1.GetMetaDataResponse
+	30, // 60: enactr.v1.RunService.CreateAnnotation:output_type -> enactr.v1.CreateAnnotationResponse
+	22, // 61: enactr.v1.RunService.ApproveRun:output_type -> enactr.v1.ApproveRunResponse
+	12, // 62: enactr.v1.RunService.GetDispatchInputs:output_type -> enactr.v1.GetDispatchInputsResponse
+	52, // [52:63] is the sub-list for method output_type
+	41, // [41:52] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_enactr_v1_run_proto_init() }
@@ -2698,7 +2775,7 @@ func file_enactr_v1_run_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enactr_v1_run_proto_rawDesc), len(file_enactr_v1_run_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   40,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
